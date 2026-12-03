@@ -7,7 +7,9 @@
   7:['Jack','Chuck','Santi','Liam','Isaac','Akhil','Tina','Quinn','Leo','Mitchell','Nick','Brock'],
   8:['Liam','Jack','Santi','Chuck','Akhil','Isaac','Tina','Quinn','Mitchell','Leo','Nick','Brock'],
   9:['Jack','Santi','Isaac','Chuck','Akhil','Liam','Tina','Quinn','Mitchell','Brock','Nick','Leo'],
-  10:['Jack','Santi','Isaac','Akhil','Chuck','Liam','Quinn','Tina','Mitchell','Brock','Nick','Leo']
+  10:['Jack','Santi','Isaac','Akhil','Chuck','Liam','Quinn','Tina','Mitchell','Brock','Nick','Leo'],
+  11:['Jack','Santi','Isaac','Chuck','Quinn','Akhil','Brock','Nick','Tina','Liam','Mitchell','Leo'],
+  12:['Jack','Isaac','Santi','Quinn','Chuck','Akhil','Brock','Nick','Liam','Tina','Mitchell','Leo']
  };
  const week10={
   Jack:`The team looks great, spearheaded by Gibbs, but depth is a serious problem. If KW stays out though, I think Emmett Johnson is a huge factor in a deep playoff run.`,
