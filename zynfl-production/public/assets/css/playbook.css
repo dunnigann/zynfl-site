@@ -1,0 +1,233 @@
+@font-face{font-family:DM;src:url(../fonts/dm-sans.woff2) format("woff2");font-display:swap;font-weight:100 1000}
+@font-face{font-family:Anton;src:url(../fonts/anton.woff2) format("woff2");font-display:swap;font-weight:400}
+:root{color-scheme:dark;--pb-bg:#0d1520;--pb-panel:#162230;--pb-ink:#f7f9fd;--pb-sub:#b5c3d4;--pb-rule:#344355;--pb-red:#ff5966;--pb-gold:#ffda82;--pb-gutter:clamp(16px,4vw,80px)}
+:root[data-view=light]{color-scheme:light;--pb-bg:#f5f7fa;--pb-panel:#fff;--pb-ink:#111e31;--pb-sub:#45586e;--pb-rule:#c7d2df;--pb-red:#be2037;--pb-gold:#87530a}
+body[data-league]{font-family:DM,Arial,sans-serif;background:var(--pb-bg);color:var(--pb-ink);--pb-accent:var(--pb-red);overflow-x:clip}
+body[data-league=dirtyd]{--pb-accent:var(--pb-gold)}
+html{scroll-padding-top:82px}
+body:has(.pb-search[open]){overflow:hidden}
+body .site-header{background:var(--pb-bg);border-bottom:1px solid var(--pb-rule);backdrop-filter:none;color:var(--pb-ink);padding-inline:var(--pb-gutter);gap:clamp(6px,1vw,20px);justify-content:space-between;z-index:80}
+.site-header .brand{min-width:0;gap:.65rem;margin-right:auto;color:var(--pb-ink)}
+.site-header .brand-copy strong{font:900 1.06rem/1 DM,Arial,sans-serif;letter-spacing:-.035em;white-space:nowrap;color:inherit}
+.site-header .brand-mark{width:38px;height:38px;flex:none}
+.site-header .main-nav{margin:0;gap:0}
+.site-header .main-nav .nav-link{font:650 .875rem/1.24 DM,Arial,sans-serif;letter-spacing:-.015em;color:var(--pb-sub);text-transform:none;padding-inline:clamp(7px,.8vw,16px);display:flex;align-items:center}
+.site-header .main-nav .nav-link:is(:hover,.active,[aria-expanded=true]){color:var(--pb-ink);background:none}
+.site-header .main-nav .nav-link.active:after{background:var(--pb-accent)}
+.site-header .nav-pill{display:none}
+.site-header .nav-submenu{background:var(--pb-panel);border-color:var(--pb-rule);color:var(--pb-ink);box-shadow:0 14px 22px #07112322}
+.site-header .nav-submenu .nav-link{min-height:44px}
+.pb-tools{display:flex;margin-left:6px;align-items:center;gap:1px}
+.pb-tools button,body .site-header #mobileMenu,.pb-bar button{height:44px;min-width:44px;padding:0;place-items:center;border:0;background:none;color:var(--pb-ink);border-radius:50%}
+.pb-tools button,.pb-bar button{display:grid}
+.pb-tools button:hover,.site-header #mobileMenu:hover{background:var(--pb-panel);color:var(--pb-accent)}
+body :is(button,a,select,input):focus-visible{outline:3px solid #589bfd;outline-offset:2px}
+.pb-siblings{display:flex;flex-wrap:wrap;justify-content:center;padding:.4rem var(--pb-gutter);background:var(--pb-panel);gap:0 1.5rem;border-bottom:1px solid var(--pb-rule)}
+.pb-siblings a{font-size:.9rem;color:var(--pb-sub);display:flex;align-items:center;min-height:42px;text-align:center;font-weight:600}
+.pb-siblings a:is(:hover,[aria-current]){color:var(--pb-accent);text-decoration:underline;text-underline-offset:5px}
+.pb-siblings[hidden],.pb-end [hidden]{display:none}
+body .site-footer{display:block;background:var(--pb-bg);color:var(--pb-ink);padding:clamp(36px,5vw,76px) var(--pb-gutter) 0;border-top:1px solid var(--pb-rule);text-align:left;letter-spacing:0;text-transform:none}
+.pb-end{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:1.8rem;max-width:1480px;margin:auto}
+.pb-end>div{min-width:0}
+.pb-end a,.pb-end button{display:flex;align-items:center;min-height:37px;font:550 .94rem/1.25 DM,sans-serif;background:none;border:0;color:var(--pb-sub);padding:0;text-align:left;overflow-wrap:anywhere}
+.pb-end a:hover,.pb-end button:hover{color:var(--pb-accent);text-decoration:underline;text-underline-offset:4px}
+.pb-end a.pb-word{font:400 clamp(2.3rem,5vw,5rem)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--pb-ink);margin-bottom:18px}
+.pb-end #footerMeta{color:var(--pb-sub);font-size:.81rem;line-height:1.5;margin:12px 0;white-space:normal}
+.pb-end strong,.site-footer .pb-end strong{display:block;font-size:1rem;font-weight:800;color:var(--pb-ink);margin-bottom:.8rem}
+.pb-field{display:flex;justify-content:space-evenly;align-items:end;border-top:2px solid var(--pb-rule);color:var(--pb-sub);margin-top:3rem;background:repeating-linear-gradient(90deg,var(--pb-rule) 0 1px,transparent 1px 2%) top/100% 10px no-repeat}
+.pb-field span{display:flex;align-items:center;gap:.5rem;font:400 clamp(.875rem,2vw,1.55rem) Anton,sans-serif;opacity:.65}
+.pb-field span:before{content:"";width:1px;height:58px;background:var(--pb-rule)}
+.pb-search{width:min(650px,94vw);max-height:85dvh;padding:0;background:var(--pb-panel);color:var(--pb-ink);border:1px solid var(--pb-rule);border-radius:14px;box-shadow:0 18px 65px #0005;overscroll-behavior:contain}
+.pb-search::backdrop{background:#030a16b8;backdrop-filter:blur(5px)}
+.pb-search .pb-end{grid-template-columns:repeat(2,minmax(0,1fr));padding:24px;gap:20px}
+.pb-search .pb-end>div:first-child{grid-column:1/-1}
+.pb-search .pb-end>div:first-child strong{display:none}
+.pb-bar{position:sticky;top:0;display:flex;align-items:center;padding:9px 14px;gap:10px;background:var(--pb-panel);border-bottom:1px solid var(--pb-rule)}
+.pb-bar input{font:600 1.125rem DM,sans-serif;flex:1;border:none;min-width:0;color:var(--pb-ink);background:none}
+.pb-bar button{font-size:1.65rem}
+.pb-search p{padding:0 22px 22px}
+body .page-heading{background:var(--pb-bg);border-color:var(--pb-rule)}
+body .page-heading:not(.page-heading--hall) h1{font:400 clamp(2.4rem,5.3vw,5rem)/1.1 Anton,Impact,sans-serif;letter-spacing:-.012em;color:var(--pb-ink);text-transform:uppercase;overflow-wrap:anywhere}
+body .page-heading:not(.page-heading--hall) h1:before{display:none}
+body .page-heading:not(.page-heading--hall) .wrap{padding-block:clamp(1.4rem,3.3vw,3.25rem)}
+@media(min-width:1251px){body .site-header{height:72px;flex-wrap:nowrap}body .site-header .main-nav{display:flex}body .site-header #mobileMenu{display:none}}
+@media(max-width:1250px){
+ body .site-header{flex-wrap:wrap;min-height:62px;height:auto;padding-block:8px;gap:4px}
+ body .site-header #mobileMenu{display:grid}
+ body .site-header .main-nav:not(.open){display:none}
+ body .site-header .main-nav.open{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));max-height:65dvh;overflow-y:auto;order:4;gap:.25rem}
+ .site-header .main-nav.open .nav-submenu:not([hidden]){position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--pb-panel);min-width:0;max-width:100%;border-color:var(--pb-rule)}
+ .site-header .main-nav .nav-link{min-width:0;white-space:normal;min-height:44px}
+ .pb-end a,.pb-end button{min-height:44px}
+}
+@media(max-width:760px){
+ .pb-end{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 1rem}
+ .pb-siblings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem;padding:.5rem}
+ .pb-siblings:has(a:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pb-siblings a{font-size:.84rem;line-height:1.2;min-height:44px;justify-content:center}
+ .pb-siblings a[aria-current]{background:var(--pb-bg);border-radius:5px;text-decoration:none}
+ .pb-search .pb-end{padding:16px;gap:16px}
+ .pb-end a,.pb-end button{font-size:.875rem}
+ .pb-field span{gap:.25rem}
+ .site-header .brand-mark{width:32px;height:32px}
+ .site-header .brand-copy strong{font-size:1rem}
+ .pb-tools{gap:0;margin:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body *,body *::before,body *::after{animation:none!important;transition:none!important}}
+/* ZYNFL: a manager atlas with a live team sheet. */
+body .zg-home{--zg-mint:var(--pb-red);--zg-muted:var(--pb-sub);--zg-line:var(--pb-rule);background:var(--pb-bg);font-family:DM,Arial,sans-serif;color:var(--pb-ink)}
+.zg-home .zg-layout{display:grid;grid-template-columns:minmax(320px,29%) minmax(0,1fr);grid-template-rows:auto 1fr;gap:26px 4vw;padding:clamp(26px,3vw,60px) var(--pb-gutter);align-items:center}
+.zg-mast{display:flex;align-items:center;flex-wrap:wrap;gap:14px;position:relative}
+.zg-mast h1{font:400 clamp(5.5rem,8vw,8.8rem)/1.08 Anton,Impact,sans-serif;letter-spacing:-.018em;transform:skew(-8deg);padding-left:.04em}
+.zg-mast h1:after{content:'';display:inline-block;margin-left:.11em;background:repeating-linear-gradient(90deg,var(--pb-red) 0 21%,transparent 21% 36%);width:.43em;height:.87em}
+.zg-mast>span{display:none}
+.zg-mast .zg-season{position:absolute;left:calc(100% + 4vw);top:0;z-index:4}
+.zg-home .zg-season select{background:var(--pb-panel);border:1px solid var(--pb-rule);border-radius:6px;color:var(--pb-ink);font:650 .94rem DM,sans-serif;min-height:44px;max-width:100%;min-width:0;color-scheme:inherit}
+.zg-layout .zg-atlas{grid-column:2;grid-row:1/3;align-self:stretch}
+.zg-home .zg-stage{height:100%;min-height:545px}
+.zg-home .zg-stage canvas{position:absolute;inset:0}
+.zg-home .zg-beacon{--beacon:#b8cce6}
+.zg-home .zg-portrait,.zg-home .zg-beacon.gold .zg-portrait{background:#22334c;box-shadow:0 0 0 3px var(--pb-bg),0 5px 12px #0003;transition:transform .2s}
+.zg-home .zg-beacon:is(.selected,:focus-visible,:hover) .zg-portrait{box-shadow:0 0 0 3px var(--pb-bg),0 0 0 5px var(--pb-red);border:2px solid #fff;transform:scale(1.08)}
+.zg-home .zg-beacon em{font:700 .76rem/1.2 DM,sans-serif;background:#0b1525ed;color:#fff;padding:2px 5px}
+.zg-home .zg-beacon.gold em{color:#ffe399}
+.zg-home .zg-map-footer{bottom:0;left:0;right:0;gap:10px}
+.zg-home .zg-map-help{font-size:.84rem;color:var(--pb-sub)}
+.zg-turn{position:absolute;right:0;top:8px;display:flex;gap:6px}
+.zg-turn button,.zg-controls button,.zg-cluster button{background:var(--pb-panel);border:1px solid var(--pb-rule);border-radius:50%;height:44px;min-width:44px;font-size:1.2rem}
+.zg-turn button:hover,.zg-controls button:hover,.zg-cluster button:hover{border-color:var(--pb-accent)}
+.zg-cluster:not(:empty){padding-top:56px}
+.zg-cluster button{border-radius:6px;font-size:.875rem}
+.zg-layout .zg-team-panel{background:none;border:0;padding:0;margin:0;position:relative;align-self:start}
+.zg-person{padding-right:98px;min-height:62px;gap:10px}
+.zg-person img{width:58px;height:58px;border-color:var(--pb-rule)}
+.zg-person h2{font-size:1.55rem;font-weight:800;letter-spacing:-.04em}
+.zg-person p,.zg-home .zg-rank-note{font-size:.875rem}
+.zg-home .zg-team-name{font:400 clamp(1.85rem,2.6vw,3rem)/1.15 Anton,sans-serif;letter-spacing:0;margin:18px 0}
+.zg-home .zg-stats dt,.zg-home .zg-kicker{font:700 .75rem/1.4 DM,sans-serif;letter-spacing:.045em;color:var(--pb-sub)}
+.zg-home .zg-stats dd{font-size:1.65rem;font-weight:750;font-variant-numeric:tabular-nums;margin:3px 0}
+.zg-home .za-compact .za-team{flex-direction:row;justify-content:center;border:0;padding:0;gap:6px}
+.zg-home .za-compact .za-copy strong{display:none}
+.zg-home .za-compact .za-copy small{font-size:.75rem;color:var(--pb-sub);letter-spacing:0}
+.zg-home .zg-opponent{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.zg-home .zg-opponent p{margin:0;font-size:.94rem}
+.zg-home .zg-opponent small{font-size:.75rem;color:var(--pb-sub)}
+.zg-home .zg-profile{background:#c3213c;color:#fff!important;border:none;font-size:1rem!important;font-weight:700!important;border-radius:5px;min-height:48px}
+.zg-home .zg-profile:hover{background:#ac132f}
+.zg-home .zg-champ{font-size:.81rem!important;color:var(--pb-gold)!important}
+.zg-short{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:var(--pb-gutter);border-block:1px solid var(--pb-rule);background:var(--pb-panel)}
+.zg-short a{display:flex;justify-content:space-between;align-items:center;padding:.8rem clamp(10px,1.35vw,32px);border-left:1px solid var(--pb-rule);min-height:80px;color:var(--pb-ink);font-size:clamp(.93rem,1.2vw,1.375rem);line-height:1.2;font-weight:750;letter-spacing:-.025em;gap:6px}
+.zg-short a:last-child{border-right:1px solid var(--pb-rule)}
+.zg-short a:after{content:"↗";color:var(--pb-accent);transition:transform .2s}
+.zg-short a:hover:after{transform:translate(2px,-2px)}
+.zg-short a:hover{background:var(--pb-bg)}
+.zg-home :is(.zg-managers-head,.zg-managers,.zg-bottom,.zg-footnote){max-width:1600px;padding-inline:var(--pb-gutter)}
+.zg-home .zg-managers-head{margin-top:42px;align-items:center}
+.zg-home :is(.zg-managers-head,.zg-section-head) h2{font-size:clamp(1.5rem,2.5vw,2.5rem);letter-spacing:-.05em;font-weight:800}
+.zg-home .zg-managers{gap:0 14px}
+.zg-home .zg-managers button{grid-template-columns:38px minmax(0,1fr);background:none;border:0;border-radius:0;border-top:1px solid var(--pb-rule);padding:14px 4px}
+.zg-home .zg-managers button:is(:hover,[aria-pressed=true]){background:var(--pb-panel);border-color:var(--pb-accent)}
+.zg-managers img{grid-row:1/3;width:38px;height:38px;border-radius:50%;object-fit:cover}
+.zg-managers button>span:nth-child(2){font-size:1rem}
+.zg-home .zg-managers small{font-size:.81rem;white-space:normal;overflow-wrap:anywhere;margin:0}
+.zg-home .zg-bottom{margin-top:44px;gap:4vw}
+.zg-home :is(.zg-match-panel,.zg-activity-panel){border:0;padding:0;background:none}
+.zg-section-head{flex-wrap:wrap}
+.zg-home .zg-match{background:var(--pb-panel);border:1px solid var(--pb-rule);font-size:.97rem;font-weight:550;border-radius:5px}
+.zg-home .zg-match:hover{border-color:var(--pb-accent)}
+.zg-home :is(.zg-event,.zg-toggle,.zg-event p){font-size:.94rem;color:var(--pb-ink)}
+.zg-home :is(.zg-event small,.zg-event time,.zg-match small,.zg-footnote,#zg-location-note){font-size:.8rem;color:var(--pb-sub)}
+.zg-home .zg-text-link{font-size:1rem!important;min-height:44px}
+.zg-home .zg-toggle input{accent-color:var(--pb-accent)}
+.zg-home .zg-event-icon{background:var(--pb-panel)}
+@media(max-width:1080px){.zg-home .zg-managers{grid-template-columns:repeat(4,minmax(0,1fr))}.zg-short{grid-template-columns:repeat(3,minmax(0,1fr))}.zg-short a{min-height:58px;border-bottom:1px solid var(--pb-rule)}}
+@media(max-width:900px){
+ .zg-home .zg-layout{display:flex;flex-direction:column;gap:22px;align-items:stretch}
+ .zg-mast{justify-content:space-between;gap:10px}
+ .zg-mast h1{font-size:clamp(3rem,12vw,5.8rem)}
+ .zg-mast .zg-season{position:static}
+ .zg-layout .zg-team-panel{align-self:stretch}
+ .zg-home .zg-stage{min-height:0;height:clamp(405px,85vw,576px)}
+ .zg-home .zg-bottom{grid-template-columns:1fr}
+ .zg-home .zg-managers{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .zg-home .zg-layout{gap:16px;padding-top:20px}
+ .zg-home .zg-season select{font-size:.82rem;padding:7px}
+ .zg-home .zg-beacon em{font-size:.69rem}
+ .zg-home .zg-map-help{font-size:.76rem;line-height:1.25;text-align:right}
+ .zg-home .zg-map-footer{position:relative;margin-top:-40px;bottom:0;z-index:5}
+ .zg-home .zg-atlas{overflow:clip}
+ .zg-home .zg-managers,.zg-short{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .zg-short{padding:0}
+ .zg-short a{font-size:.89rem;min-height:54px;padding:10px}
+ .zg-home .zg-profile{margin-top:16px}
+ .zg-turn{gap:3px}
+ .zg-home .zg-match{padding:10px;font-size:.875rem}
+ .zg-home .zg-mast h1{font-size:13vw}
+ .zg-home .zg-managers-head{margin-top:24px}
+ .zg-home .zg-stats dt{font-size:.7rem}
+}
+@media(max-width:370px){.zg-home .zg-matchups{grid-template-columns:1fr}.zg-home .zg-map-help:not(#zg-map-error){display:none}.zg-person img{width:46px;height:46px}.zg-person h2{font-size:1.28rem}.zg-home .zg-mast h1{font-size:12vw}}
+/* The historical championship stage and photo covers keep their own spot lighting. */
+html[data-view]{background:var(--pb-bg)}
+:root[data-view=light]{
+ --ui-base:var(--pb-bg);--ui-panel:#fff;--ui-line:#c5d1de;--ui-nav:#ecf1f7;--ui-inset:#eef2f8;--ui-text:#101e31;--ui-muted:#40556d;--ui-accent:#af1631;--ui-accent-panel:#ffe5e8;--ui-focus:#224f9b;
+}
+[data-view=light] :is(.sp-page,.page-week-tools){--line:#c4cedc;--navy-2:#fff;--ink:var(--pb-ink);--gold:var(--pb-gold);--gold-2:var(--pb-gold);--red:var(--pb-red)}
+[data-view=light] .sp-page :is(.sp-rivals li,.sp-plan p,.sp-example p){color:var(--pb-ink)}
+[data-view=light] #app :is(.page,.z-page,.section,.player-top-section,.stats-strip,.history-details,.h2h-light-section,.page-hero,.z-loading,.z-error,.page-week-tools){background:var(--pb-bg);border-color:var(--pb-rule);color:var(--pb-ink)}
+[data-view=light] #app :is(.z-page,.section,.history-details){--z-ink:var(--pb-ink);--z-muted:var(--pb-sub);--z-line:var(--pb-rule);--z-green:var(--pb-gold)}
+[data-view=light] #app :is(.dd-card,.dd-player,.dd-team,.team-card,.season-card,.record-card,.z-recap,.z-ranking-list,.z-sidebar,.z-reserves,.z-standings-shell,.dd-table-wrap,.player-top-card,.z-week-highlights,.news-card,.dd-note,.history-stat-card,.dd-profile-grid div,.z-result,.z-detail-stats>div,.z-match-choice,.matrix,.mobile-matrix,.news-story,.series-stat,.story-card,.pulse-card,.leaderboard-card,.rivalry-game,.rivalry-icon-card,.belt-card,.shame-card,.player-career-grid>div,.record-category,.manager-card,.dd-archive-card,.z-weekbar,.z-toggle,.dd-season-bar,.z-match-main,.player-top-grid,.roster-card,.match-card,.record-grid,.z-lineup,.table-wrap,.stat-box,.z-recap-heading,.season-summary,.z-rank-placeholder){
+ background:var(--pb-panel);color:var(--pb-ink);border-color:var(--pb-rule);box-shadow:none
+}
+[data-view=light] #app :is(.section-heading,.z-section-head,.z-page-heading,.player-top-heading,.record-divider,.history-stat-card,.record-card,.team-card,.player-top-card,.dd-card,.dd-player,.dd-team,.season-card,.z-ranking-list,.z-match-choice,.z-recap,.z-week-highlights,.z-loading,.z-error,.z-sidebar,.z-reserves,.dd-note,.dd-controls,.dd-roster,.manager-season-row,.dd-history-row,.dd-profile-grid,.mobile-matrix,.z-standings,.dd-table,.matrix,.responsive-table,.record-category,.z-result,.news-story,.z-detail-stats,.series-stat,.rivalry-game,.rivalry-icon-card,.leaderboard-card,.story-card,.news-card,.player-career-grid) :is(h1,h2,h3,h4,small,strong,span,p,dt,dd,b,label,li,div,td,th,a,em):not(.dd-initial,.pos-badge,.position-badge,.player-pos,.tag,.dd-tag,.badge,.z-pos,.active,.selected,.banner *,.rank-badge,.belt-tag,.trophy-unit,.z-photo span,.dd-preview *,.owner-dna-card *){
+ color:var(--pb-ink);border-color:var(--pb-rule)
+}
+[data-view=light] #app :is(.record-subdetail,.dd-muted,.dd-lead,.z-muted,.history-coverage,.history-method,.history-game-defeats,.history-case-count,.history-empty,.player-top-note,.player-top-owner,.player-top-points,.team-franchise,.record-detail,.section-heading p,.history-stat-card small,.dd-player-info small,.z-recap p,.z-ranking-list p,.z-ranking-list small,.z-recap-heading small,.dd-player-value small){color:var(--pb-sub)}
+[data-view=light] #app :is(.kicker,.eyebrow,.dd-year-label,.record-divider span,.history-stat-card b,.z-week-highlights small,.record-value,.player-top-rank,.z-text-link,.z-rank,.dd-price){color:var(--pb-gold)}
+[data-view=light] #app .history-stat-list li:before{color:var(--pb-gold)}
+[data-view=light] #app :is(.dd-table,.z-standings,.matrix,.responsive-table) :is(td,th,tr,tbody,thead){background:#fff;color:var(--pb-ink);border-color:var(--pb-rule)}
+[data-view=light] #app :is(.dd-table,.z-standings,.matrix,.responsive-table) :is(th,tr:hover td){background:#e9eff6}
+[data-view=light] #app :is(.dd-controls,.z-sidebar,.z-weekbar,.dd-season-bar,.history-scopes,.z-toggle,.scope-group,.award-scope,.page-week-tools,.mobile-matrix,.player-controls,.filters,.player-top-section) :is(input,select,button,a),[data-view=light] #app :is(.scope-btn,.filter-field select,.filter-field input,.player-top-select,.dd-tag,.tag){color:var(--pb-ink);background:#fff;border-color:#99aec3}
+[data-view=light] #app :is(.dd-controls,.filter-field) input::placeholder{color:var(--pb-sub)}
+[data-view=light] #app :is(.z-weekbar,.dd-season-bar,.z-toggle,.history-scopes,.scope-group,.award-scope,.page-week-tools) button:is(.active,[aria-pressed=true]),[data-view=light] #app :is(.scope-btn.active,.dd-action){color:#fff;background:#b51936;border-color:#b51936}
+[data-view=light] #app .z-match-choice.selected{border-color:var(--pb-red);box-shadow:inset 4px 0 var(--pb-red);background:#fff1f2}
+[data-view=light] #app :is(.history-hall,.modal-hero,.hero,.z-season-hero){color:#fff}
+[data-view=light] #modalBackdrop{color-scheme:dark;color:#f5f7fb}
+[data-view=light] #feedStatus{background:var(--pb-panel);color:var(--pb-sub);border-color:var(--pb-rule)}
+body #app :is(.record-card,.history-stat-card,.team-card,.dd-card,.sp-block,.z-recap,.z-sidebar,.z-standings-shell){box-shadow:none;border-radius:7px}
+body :is(#app,#modalContent) :is(.history-game-score>span,.sp-outcomes li span){white-space:normal;overflow-wrap:anywhere}
+@media(max-width:900px){
+ body :is(#app,#modalContent) :is(.wrap,.section-heading,.z-weekbar,.dd-season-bar,.scope-group,.award-scope,.dd-controls,.history-scopes,.page-week-tools,.z-toggle,.filter-field,.player-controls,.z-section-head){min-width:0;max-width:100%;flex-wrap:wrap;white-space:normal;overflow:visible}
+ body :is(#app,#modalContent) :is(select,input,textarea,button){min-width:0;max-width:100%}
+ body :is(#app,#modalContent) :is(input,select,textarea){font-size:1rem}
+ body :is(#app,#modalContent) :is(.responsive-table,.history-stat-card,.z-match-choice,.record-card,.team-card,.z-recap,.dd-player,.dd-card,.section-heading,.page-week-tools,.dd-controls,.history-game-score,.z-ranking-list){overflow-wrap:anywhere;min-width:0}
+ body :is(#app,#modalContent) :is(.responsive-table td,.responsive-table th,.responsive-table tr,.responsive-table tbody){min-width:0;white-space:normal}
+ body :is(#app,#modalContent) :is(.dd-season-bar,.z-weekbar,.scope-group,.history-scopes) button{min-height:44px}
+}
+/* Small controls must not lose their tap targets to fluid forms. */
+body #app .zg-home :is(.zg-controls,.zg-turn) button{width:44px;min-width:44px;flex:none}
+.zg-home .zg-controls{flex-shrink:0}
+.zg-home .zg-map-footer{gap:8px}
+.zg-home .zg-portrait,.zg-home .zg-beacon{flex:none}
+[data-view=light] #feedStatus button{color:var(--pb-ink)}
+[data-view=light] #app :is(.z-field-note,.z-reserves summary,.z-recap summary,.z-method summary,.z-method p,.method-disclosure summary,.method-disclosure p,.dd-stat-row:not(.dd-preview *) strong,.dd-stat-row:not(.dd-preview *) small,.tx-week-label,.tx-empty,.alumni-label,.draft-source-note,.stat-label,.rivalry-claim,.belt-card p,.transaction-caption,.transaction-log summary,.transaction-row span,.transaction-row small,.transaction-price,.transaction-date,.super-note:not(.owner-dna-card *),.shame-year,.shame-card span,.award-group-title,.history-rule,.history-postseason-note){color:var(--pb-sub)}
+[data-view=light] #app :is(.dd-table,.responsive-table) td button:not(.dd-action,.active){color:var(--pb-ink);background:var(--pb-panel)}
+[data-view=light] #app :is(.matrix,.mobile-matrix) .positive{background:#dcefe7;color:#144d3a}
+[data-view=light] #app :is(.matrix,.mobile-matrix) .negative{background:#f7e4e7;color:#8a152e}
+[data-view=light] #app :is(.matrix,.mobile-matrix) .even{background:#e6edf4;color:var(--pb-ink)}
+[data-view=light] #app :is(.z-photo span,.dd-preview .dd-year-label,.ranking-trend .kicker,.ranking-trend h2,.team-card .trophy-unit,.belt-card .belt-tag,.rank-badge:not(.top,.gold,.silver,.bronze)){color:#fff}
+[data-view=light] #app .ranking-trend .kicker{color:#ffda82}
+[data-view=light] #app :is(.dd-preview,.ranking-trend){color:#fafafa}
+[data-view=light] #app .player-top-note{background:#eff3f8;color:var(--pb-sub)}
+[data-view=dark] #app .player-top-note{background:#1b2633;color:#dbe7f2}
+body #app .history-hall .page-heading--hall h1{text-transform:none}
+@media(max-width:420px){.zg-home .zg-person{padding-right:101px;overflow-wrap:anywhere}.zg-home .zg-person h2{font-size:1.28rem}}
+
+[data-view=light] #app .dd-preview .dd-stat-row :is(strong,small),[data-view=light] #app .owner-dna-card .super-note{color:#f7faff}
+
+/* Keep the original gold lettering against navy on both appearances. */
+[data-view] #app .history-hall{--ui-nav:#101924;color-scheme:dark}
+body .site-header #mobileMenu{margin-left:0}
+@media(max-width:350px){body .site-header{padding-inline:10px}.zg-turn{gap:4px}}
