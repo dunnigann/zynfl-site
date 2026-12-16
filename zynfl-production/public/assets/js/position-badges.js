@@ -1,7 +1,7 @@
 /* Keep the same position color wherever an abbreviation appears in rendered copy. */
 (() => {
   const positions = /\b(QB|RB|WR|TE|FLEX|DEF|K)\b/g;
-  const skip = 'SCRIPT,STYLE,SELECT,OPTION,TEXTAREA,CODE,PRE,.pos-badge,[contenteditable]';
+  const skip = 'SCRIPT,STYLE,SELECT,OPTION,TEXTAREA,CODE,PRE,svg,.pos-badge,[contenteditable]';
   function decorate(root) {
     if (root.nodeType === 1 && root.matches(skip)) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {

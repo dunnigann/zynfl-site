@@ -89,7 +89,7 @@ function rankAccolades(finishes){
   return {playerId,name,position,points:3*medals[0]+2*medals[1]+medals[2],medals,finishes};
  });
  return ranked.sort((a,b)=>b.points-a.points||b.medals[0]-a.medals[0]||b.medals[1]-a.medals[1]||
-  b.medals[2]-a.medals[2]||a.name.localeCompare(b.name)||a.playerId.localeCompare(b.playerId)).slice(0,5);
+  b.medals[2]-a.medals[2]||a.name.localeCompare(b.name)||a.playerId.localeCompare(b.playerId)).slice(0,10);
 }
 
 function summarize(season){

@@ -86,7 +86,8 @@ test('PF lists use the actual championship field and regular-season points',()=>
 test('accolades use the last playoff roster, stable player IDs and a 3/2/1 podium',()=>{
  const all=forScope('all',[],snapshot);
  assert.deepEqual(all.accolades.map(p=>[p.name,p.points]),[
-  ['Bijan Robinson',5],['DJ Moore',5],['James Cook III',5],['Baker Mayfield',4],['Jahmyr Gibbs',4]
+  ['Bijan Robinson',5],['DJ Moore',5],['James Cook III',5],['Baker Mayfield',4],['Jahmyr Gibbs',4],
+  ['Jordan Addison',4],['Aaron Rodgers',3],['Brandon McManus',3],['Brian Thomas Jr.',3],['Cam Little',3]
  ]);
  assert.deepEqual(all.accolades[0].finishes.map(f=>[f.year,f.owner,f.place]),[[2025,'Quinn',2],[2024,'Chuck',1]]);
  assert.deepEqual(forScope(2026,[],snapshot).accolades,[]);

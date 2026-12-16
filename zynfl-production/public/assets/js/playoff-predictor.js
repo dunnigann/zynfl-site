@@ -151,6 +151,11 @@ function renderPlayoffPredictor(){
  document.body.dataset.seasonYear=2026;
  const model=playoffModel();
  if(!model){app.innerHTML=`<div class="page sp-page">${pageHeader('Playoff Predictor')}<div class="wrap"><p class="sp-state" role="status">Waiting for Yahoo standings and the regular-season schedule.</p></div></div>`;return;}
+ if(model.currentWeek>model.end){
+  playoffView.key=null;
+  app.innerHTML=`<div class="page sp-page">${pageHeader('Playoff Predictor')}<div class="wrap sp-layout"><section class="sp-block"><div class="sp-section-top"><h2>Championship bracket</h2></div>${yahooBracket(model)}</section></div></div>`;
+  return;
+ }
  if(playoffView.key===model.stamp&&app.querySelector('.sp-page .sp-layout'))return;
  if(playoffView.key!==model.stamp){
   playoffView.key=model.stamp;playoffView.forecast=null;playoffView.paths.clear();
@@ -186,4 +191,44 @@ function renderPlayoffPredictor(){
   drawPlayoffGuide(model,guide);
  }
  pick.addEventListener('change',()=>{playoffView.teamId=Number(pick.value);playoffView.seed=null;playoffView.route=null;teamChange();});teamChange();
+}
+
+// The score always belongs to the round in which it was recorded.
+function championshipBoard(rounds,escape,byes){
+ const champion=rounds.at(-1).games[0]?.winner;
+ const team=(t,win,scoring)=>`<div class="cb-team ${win?'cb-win':''}"><b>${t?.seed?'#'+t.seed:'–'}</b><span><strong>${escape(t?.name||t?.placeholder||'To be decided')}</strong>${t?.owner?`<small>${escape(t.owner)}${win?' · Winner':''}</small>`:''}</span><em>${scoring&&Number.isFinite(t?.points)?t.points.toFixed(2):Number.isFinite(t?.projection)&&t.projection>0?`${t.projection.toFixed(1)}<small>proj.</small>`:''}</em></div>`;
+ return `<div class="cb-board"><div class="cb-top"><div>${champion?'Champion':'First-round byes'}</div><strong>${champion?escape(champion.name)+' · '+escape(champion.owner):byes.map(t=>'#'+t.seed+' '+escape(t.owner)).join(' & ')}</strong></div><div class="cb-rounds">
+ ${rounds.map((r,i)=>`<section class="cb-round"><header><span>Week ${r.week}</span><h3>${['Wild card','Semifinals','Championship'][i]}</h3></header><div>${r.games.map((g,j)=>{
+  const played=g.sides.some(s=>s?.points),status=g.winner?'Final':g.sides.every(t=>t?.owner)?(played?'In progress':'Scheduled'):'Awaiting results';
+  const margin=played&&g.sides.every(t=>Number.isFinite(t?.points))?Math.abs(g.sides[0].points-g.sides[1].points):0;
+  return `<article class="cb-game"><div class="cb-caption"><span>${i===2?'Title game':'Game '+(i*2+j+1)}</span><span>${status}${margin?' · '+margin.toFixed(2)+' pts':''}</span></div>${g.sides.map(t=>team(t,!!g.winner&&g.winner.owner===t?.owner,played||g.winner)).join('')}</article>`
+ }).join('')}</div></section>`).join('')}
+ </div></div>`;
+}
+
+
+function yahooBracket(model){
+ if(model.through<model.end)return '<p class="sp-state">Waiting for Yahoo to finalize the regular season.</p>';
+ const teams=model.order.slice(0,6).map(t=>({...t,seed:t.standing}));
+ const season=window.ZYNFL_PLAYOFF_LIVE||window.ZYNFL_YAHOO_SEASONS?.find(s=>s.year===2026);
+ const rounds=[];
+ let eligible=teams.slice(2);
+ for(let i=0;i<3;i++){
+  const week=model.end+1+i,canPlay=id=>eligible.some(t=>t.id===Number(id));
+  const matches=(season?.games||[]).filter(g=>g.week===week&&!g.consolation&&canPlay(g.aId)&&canPlay(g.bId));
+  const games=matches.map(g=>{
+   const sides=['a','b'].map(k=>({...teams.find(t=>t.id===Number(g[k+'Id'])),points:g[k+'Score'],projection:g[k+'Projected']}));
+   return {sides,winner:g.complete?sides.find(t=>t.owner===g.winner):null};
+  });
+  const unused=eligible.filter(t=>!games.some(g=>g.sides.some(s=>s.id===t.id)));
+  while(games.length<(i===2?1:2)){
+   const j=games.length;
+   const sides=i===0?[unused.shift(),unused.pop()]:i===1?[unused.shift(),eligible.length===4?unused.pop():{placeholder:j?'Higher remaining seed':'Lower remaining seed'}]:[rounds[1].games[0].winner||{placeholder:'Winner of Game 3'},rounds[1].games[1].winner||{placeholder:'Winner of Game 4'}];
+   games.push({sides});
+  }
+  rounds.push({week,games});
+  const winners=games.map(g=>g.winner).filter(Boolean).sort((a,b)=>a.seed-b.seed);
+  eligible=i===0?[...teams.slice(0,2),...(winners.length===2?winners:[])]:winners;
+ }
+ return championshipBoard(rounds,zEsc,teams.slice(0,2));
 }
