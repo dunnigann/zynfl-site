@@ -68,6 +68,64 @@ async function tokenRequest(env, fields) {
   return data;
 }
 
+// Team art only. Yahoo's account photos and manager records never go to the browser.
+function logoURL(value) {
+  try {
+    const u = new URL(value);
+    if (u.protocol !== 'https:' || u.username || u.password || u.port || u.href.length > 4096) return null;
+    const host = u.hostname;
+    if (host.endsWith('.yimg.com') || host === 'yahoofantasysports-res.cloudinary.com' ||
+        host === 'yahoofantasysports.cloudinary.com' || host === 'fantasysports-res.cloudinary.com' ||
+        (host === 'res.cloudinary.com' && u.pathname.startsWith('/yahoofantasysports/'))) return u.href;
+  } catch {}
+  return null;
+}
+
+function teamArtwork(payload) {
+  const urls = {};
+  function collect(obj, key, found=[]) {
+    if (obj && typeof obj === 'object') for (const [k,v] of Object.entries(obj)) {
+      if (key === k) found.push(v);
+      else collect(v, key, found);
+    }
+    return found;
+  }
+  for (const raw of collect(payload, 'team')) {
+    const id = Number(collect(raw, 'team_id')[0]);
+    if (!(Number.isInteger(id) && id >= 1 && id <= 12)) continue;
+    const group = collect(raw, 'team_logos')[0];
+    const variants = collect(group, 'team_logo').flat().filter(Boolean);
+    const ordered = variants.sort((a,b) => Number(b.size==='large') - Number(a.size==='large'));
+    const url = [...ordered.map(v=>v.url), ...collect(group, 'url')].map(logoURL).find(Boolean);
+    if (url) urls[id]=url;
+  }
+  return urls;
+}
+
+// A fixed team id selects a Yahoo-hosted image. No arbitrary URLs or auth headers.
+async function serveLogo(connection, id) {
+  let url = logoURL(await connection.teamLogoURL(id));
+  if (!url) return json({error:'no_team_logo'},404);
+  for (let hop=0;hop<3 && url;hop++) {
+    const upstream = await fetch(url, {redirect:'manual', signal:AbortSignal.timeout(6000)});
+    if (upstream.status>=300 && upstream.status<400 && upstream.headers.has('location')) {
+      await upstream.body?.cancel();
+      url=logoURL(new URL(upstream.headers.get('location'),url).href);
+      continue;
+    }
+    const type=(upstream.headers.get('content-type')||'').split(';')[0].toLowerCase().trim();
+    if (!upstream.ok || !/^image\/(png|jpe?g|webp|gif|avif)$/.test(type) ||
+        Number(upstream.headers.get('content-length'))>4194304) {
+      await upstream.body?.cancel();
+      break;
+    }
+    return new Response(upstream.body,{headers:{'Content-Type':type,'X-Content-Type-Options':'nosniff',
+      'Cache-Control':'public, max-age=3600, stale-while-revalidate=86400','Cross-Origin-Resource-Policy':'same-origin'}});
+  }
+  return json({error:'unavailable_team_logo'},502);
+}
+
+
 export class YahooConnection extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -152,6 +210,29 @@ export class YahooConnection extends DurableObject {
 
   seasonCache(){return this.cache ||= new SeasonCache(this);}
   async publicSeason(year){return this.seasonCache().public(year);}
+  // Share one authenticated /teams read between all matchups and all visitors.
+  async teamLogoURL(id) {
+    const key='teamArtwork:2026';
+    const previous=await this.ctx.storage.get(key);
+    if (previous?.nextRead>Date.now()) return previous.urls[id] || null;
+    if (!this.artRequest) {
+      this.artRequest=(async()=>{
+        let urls=previous?.urls || {}, retry=300000;
+        try {
+          const latest=teamArtwork(await this.leagueRead(2026,'teams'));
+          if (Object.keys(latest).length) {
+            urls={...urls,...latest};
+            retry=Object.keys(latest).length===12?21600000:1800000;
+          }
+        } catch { /* Keep last successful logos during provider outages. */ }
+        await this.ctx.storage.put(key,{urls,nextRead:Date.now()+retry});
+        return urls;
+      })().finally(()=>{this.artRequest=null;});
+    }
+    return (await this.artRequest)[id] || null;
+  }
+
+
   async scheduledRefresh(){
     const cache=this.seasonCache();
     await cache.refresh(2026,{maintenance:true});
@@ -252,7 +333,8 @@ export default {
     const dynamic = url.pathname.startsWith('/auth/yahoo') || url.pathname.startsWith('/api/yahoo/');
     if (!dynamic) return env.ASSETS.fetch(request);
     const publicMatch = url.pathname.match(/^\/api\/yahoo\/season\/(2024|2025|2026)$/);
-    const publicRead = !!publicMatch || ['/api/yahoo/status', '/api/yahoo/nfl'].includes(url.pathname);
+    const logoMatch = url.pathname.match(/^\/api\/yahoo\/team-logo\/([1-9]|1[0-2])$/);
+    const publicRead = !!logoMatch || !!publicMatch || ['/api/yahoo/status', '/api/yahoo/nfl'].includes(url.pathname);
     // Both website addresses serve the public feed. OAuth and owner operations
     // stay on the registered callback origin so their cookies remain scoped.
     if (publicRead ? !PUBLIC_ORIGINS.has(url.origin) : url.origin !== ORIGIN) return json({ error: 'Use https://zynfl.com for Yahoo authorization.' }, 400);
@@ -275,6 +357,7 @@ export default {
         return response;
       }
       if(url.pathname==='/api/yahoo/nfl'){const week=Number(url.searchParams.get('week'));if(!Number.isInteger(week)||week<1||week>18)return json({error:'invalid_week'},400);return json(await connection.nflWeek(week));}
+      if(logoMatch)return await serveLogo(connection, Number(logoMatch[1]));
       if(publicMatch)return json(await connection.publicSeason(Number(publicMatch[1])));
       const authorized = await sameSecret(url.searchParams.get('setup') || request.headers.get('X-ZYNFL-Setup'), env.YAHOO_SETUP_TOKEN);
       if (!authorized) return json({ error: 'owner_authorization_required' }, 403);

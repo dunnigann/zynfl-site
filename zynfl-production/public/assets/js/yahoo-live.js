@@ -19,7 +19,7 @@
    const changed=current?.updatedAt!==prior?.updatedAt||current?.league?.currentWeek!==prior?.league?.currentWeek;
    if(current)window.ZYNFL_PLAYOFF_LIVE=current;
    if(seasons.size!==3){
-    if(changed&&activePage==='playoffPredictor')refreshView();
+    if(changed&&['playoffPredictor','home'].includes(activePage))refreshView();
     throw Error('Some Yahoo history is temporarily unavailable');
    }
    const all=[...seasons.values()].sort((a,b)=>a.year-b.year),latest=seasons.get(2026),key=all.map(s=>`${s.updatedAt}:${s.league?.currentWeek}:${s.coverage?.verifiedRosters}:${s.transactions.length}:${Object.keys(s.powerRankings||{}).length}`).join('|');
