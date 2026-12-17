@@ -1,3 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1e2342"/><stop offset="1" stop-color="#4b1f3a"/></linearGradient></defs>
-    <rect width="240" height="240" rx="34" fill="url(#g)"/><path d="M119 56 C98 40 74 55 75 76 C53 76 46 99 59 113 C43 132 56 156 76 157 C76 184 106 192 120 173 C134 192 164 184 164 157 C184 156 197 132 181 113 C194 99 187 76 165 76 C166 55 141 40 120 56Z" fill="#f1b0bf" stroke="#fff" stroke-width="7"/><path d="M120 58 V176 M92 74 Q110 86 98 104 M86 124 Q106 117 111 140 M150 76 Q131 88 143 106 M151 128 Q133 122 129 145" fill="none" stroke="#8b3450" stroke-width="7" stroke-linecap="round"/></svg>
+ <defs>
+ <linearGradient id="a" x2=".25" y2="1"><stop stop-color="#87326e"/><stop offset="1" stop-color="#270e43"/></linearGradient>
+ <linearGradient id="rim" x2=".42" y2="1"><stop stop-color="#fffdee"/><stop offset=".5" stop-color="#adc6dd"/><stop offset=".56" stop-color="#fff"/><stop offset="1" stop-color="#8296af"/></linearGradient>
+ <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff4b9"/><stop offset=".6" stop-color="#ffc54b"/><stop offset="1" stop-color="#cc7321"/></linearGradient>
+ <path id="star" d="M0 -10 3 -3 10 -3 5 2 6 9 0 5 -6 9 -5 2 -10 -3 -3 -3Z"/>
+ </defs>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" fill="url(#rim)" stroke="#081322" stroke-width="6"/>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" transform="translate(9 9) scale(.925)" fill="url(#a)" stroke="#071425" stroke-width="5"/>
+ <path d="M120 23 200 47V113Q200 173 120 213Z" fill="#041020" opacity=".2"/>
+ <path d="M46 66V54L120 32 194 54V66M55 157Q71 179 96 190M185 157Q169 179 144 190" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+ <use href="#star" x="120" y="195" fill="url(#gold)"/>
+ <g stroke-linejoin="round" stroke-linecap="round" fill="#fff"><g transform="translate(0)" stroke="#fff3e5" stroke-width="4">
+<path d="M118 66C118 45 88 45 84 65Q62 66 63 90Q40 104 60 125Q54 145 80 151C81 173 118 177 118 152Z" fill="#ec7697"/>
+<path d="M84 65Q82 83 101 84M63 90Q86 90 85 112Q85 130 65 125M80 151Q78 132 101 131M116 102Q100 102 100 113" fill="none"/></g><g transform="translate(240 0) scale(-1 1)" stroke="#fff3e5" stroke-width="4">
+<path d="M118 66C118 45 88 45 84 65Q62 66 63 90Q40 104 60 125Q54 145 80 151C81 173 118 177 118 152Z" fill="#ec7697"/>
+<path d="M84 65Q82 83 101 84M63 90Q86 90 85 112Q85 130 65 125M80 151Q78 132 101 131M116 102Q100 102 100 113" fill="none"/></g></g>
+ </svg>

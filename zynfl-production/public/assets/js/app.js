@@ -13,7 +13,8 @@ const state = name => {
   return place.split(', ').at(-1);
 };
 const slots=['QB','RB','RB','WR','WR','TE','FLEX','K','DEF'];
-let selected,modal,shell,crest;
+let selected,modal,shell;
+const finished=new Map();
 const art=new Map();
 function image(url){
   return new Promise(resolve=>{
@@ -49,16 +50,114 @@ function teamArt(team){
   const key=team.id,prior=art.get(key);
   if(prior && prior.expires>Date.now())return prior.ready;
   const record={expires:Date.now()+60000};
-  record.ready=image('/api/yahoo/team-logo/'+key).then(pic=>{
+  record.ready=image('/api/yahoo/team-logo/'+key).then(async pic=>{
     if(pic)record.expires=Date.now()+3600000;
-    return {pic,color:palette(pic,team.owner)};
+    const color=palette(pic,team.owner);
+    // The stock 120px Yahoo Denver helmet uses a 60px horse. Use the same mark in HD.
+    if(team.owner==='Tina' && pic?.naturalWidth===120 && pic.naturalHeight===120)
+      pic=await image('assets/images/gd-den.png')||pic;
+    return {pic,color};
   });
   art.set(key,record);
   return record.ready;
 }
 // Tint only the cobalt shell. Keep the chrome, white cage and visor neutral.
 // Mirror the shell first, then paint the curved decal so lettering always reads correctly.
-function renderHelmet(canvas,base,pic,color,reverse){
+// Artwork in helmet coordinates: width, height, focal point, pitch, pinstripe, motif.
+// The painted layer sits UNDER the shell highlights and hardware.
+const kits={
+  Tina:[191,105,162,129,-9,'#fe6924','bronco'],
+  Quinn:[211,215,157,170,-7,'#efc571','laurel'],
+  Chuck:[205,206,158,126,-7,'#ffcf57','podium'],
+  Leo:[232,247,167,133,-5,'#bfe8ff','slash'],
+  Akhil:[236,213,163,169,-9,'#fff074','orbit'],
+  Mitchell:[172,178,156,128,-8,'#ffc548','circuit'],
+  Brock:[293,211,182,143,-9,'#c0eb38','volt'],
+  Liam:[255,203,169,150,-6,'#ffcf34','ice'],
+  Isaac:[249,230,164,133,-9,'#ffd18c','sun'],
+  Jack:[270,237,170,134,-10,'#63dfff','claw'],
+  Nick:[266,230,157,153,-9,'#fff4d8','varsity'],
+  Santi:[153,176,156,129,-6,'#ffe391','cup']
+};
+function wrapTexture(pic,owner,reverse,w,h){
+  const [pw,ph,x,y,angle,trim,motif]=kits[owner];
+  const layer=document.createElement('canvas');
+  layer.width=w;layer.height=h;
+  const c=layer.getContext('2d',{willReadFrequently:true});
+  c.scale(w/500,h/400);
+  if(reverse){c.translate(500,0);c.scale(-1,1)}
+  const line=(d,color,width)=>{c.lineWidth=width;c.strokeStyle=color;c.stroke(new Path2D(d))};
+  // Racing stripes sweep over the crown and follow the contours of the rear vents.
+  const spine='M-6 203 Q31 45 236 5 Q314 -8 392 61';
+  const sill='M10 285 Q77 274 167 338 L240 372';
+  line(spine,trim,9);line(sill,trim,5);
+  c.save();c.translate(0,10);line(spine,'#ffffffbc',2);c.restore();
+  const streaks={
+   varsity:['M-15 213 L378 63','M-10 230 L370 86'],
+   volt:['M0 152 113 58 89 99 246 13','M22 265 127 173 102 212 335 67'],
+   claw:['M19 238 Q75 135 323 10','M29 260 Q119 122 368 26','M68 276 Q160 114 386 53'],
+   ice:['M0 122 L300 45 276 66 388 49','M8 211 L312 123'],
+   laurel:['M62 49 Q-6 212 210 244','M244 26 Q340 157 197 225'],
+   sun:Array.from({length:12},(_,i)=>`M160 145 l${210*Math.cos(i*.524)} ${210*Math.sin(i*.524)}`),
+   bronco:['M12 176 Q134 55 374 88','M22 203 Q143 77 356 101'],
+   slash:['M0 237 323 18','M12 254 337 35'],
+   circuit:['M10 107 H62 L96 136 H256 L309 83 H420','M28 192 H114 L129 177 H287 L331 133'],
+   podium:['M10 145 Q144 68 378 108','M16 163 Q160 82 372 119'],
+   cup:['M2 155 Q208 38 349 75','M27 240 Q143 168 278 192'],
+   orbit:['M6 199 C-60 84 333 2 311 75 S49 279 6 199']
+  };
+  streaks[motif].forEach((d,i)=>line(d,trim,i===0&&motif!=='sun'?10:3));
+  c.save();c.translate(x,y);c.rotate(angle*Math.PI/180);
+  if(reverse)c.scale(-1,1);
+  const cut=['bronco','circuit','cup'].includes(motif);
+  const decal=document.createElement('canvas');decal.width=decal.height=384;
+  const pen=decal.getContext('2d',{willReadFrequently:true});
+  pen.drawImage(pic,0,0,384,384);
+  if(motif==='bronco' && pic.src.endsWith('/gd-den.png')){
+    pen.clearRect(0,0,384,384);
+    pen.drawImage(pic,0,92,500,316,0,0,384,384);
+  }else if(motif==='bronco' && pic.naturalWidth===120 && pic.naturalHeight===120){
+    // Isolate the horse from the miniature Denver helmet; follow the mane and jaw.
+    pen.clearRect(0,0,384,384);
+    pen.translate(384,0);pen.scale(-1,1);pen.drawImage(pic,31,22,68,39,0,0,384,384);
+    pen.globalCompositeOperation='destination-in';
+    pen.scale(384/68,384/39);pen.translate(-31,-22);
+    pen.fill(new Path2D('M32 55L35 46 50 37 55 31 60 31Q67 19 80 25L87 26 89 32 97 31 98 40 79 50 67 61 57 53 48 55 43 58Z'));
+  }else if(cut){
+    // Only remove near-white pixels connected to the outside, keeping white logo details.
+    const img=pen.getImageData(0,0,384,384),p=img.data,queue=[];
+    for(let j=0;j<384;j++)queue.push(j,383*384+j,j*384,j*384+383);
+    while(queue.length){
+      const i=queue.pop(),o=4*i;
+      if(!p[o+3]||Math.min(p[o],p[o+1],p[o+2])<210)continue;
+      p[o+3]=0;queue.push(i-1,i+1,i-384,i+384);
+    }
+    pen.putImageData(img,0,0);
+    c.shadowColor='#07111d99';c.shadowBlur=4;
+  }else{
+    // Feather the square photo into the paint, preserving detail across the face.
+    pen.globalCompositeOperation='destination-in';
+    const high=['orbit','laurel','ice','volt','varsity'].includes(motif);
+    const fade=high?pen.createRadialGradient(192,114,82,192,138,232):pen.createRadialGradient(192,190,50,192,190,193);
+    fade.addColorStop(0,'black');fade.addColorStop(.51,'#000f');fade.addColorStop(.82,'#0008');fade.addColorStop(1,'transparent');
+    pen.fillStyle=fade;pen.fillRect(0,0,384,384);
+    if(high){
+      const edge=pen.createLinearGradient(0,0,0,384);
+      edge.addColorStop(0,'transparent');edge.addColorStop(.054,'black');edge.addColorStop(.65,'black');edge.addColorStop(1,'transparent');
+      pen.fillStyle=edge;pen.fillRect(0,0,384,384);
+      const side=pen.createLinearGradient(0,0,384,0);
+      side.addColorStop(0,'transparent');side.addColorStop(.17,'black');side.addColorStop(.83,'black');side.addColorStop(1,'transparent');
+      pen.fillStyle=side;pen.fillRect(0,0,384,384);
+    }
+  }
+  c.drawImage(decal,-pw/2,-ph/2,pw,ph);
+  c.restore();
+  return c.getImageData(0,0,w,h).data;
+}
+
+
+function renderHelmet(canvas,base,pic,color,reverse,owner){
+  const texture=pic&&kits[owner]?wrapTexture(pic,owner,reverse,canvas.width,canvas.height):null;
   if(!base)return;
   const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true});
   ctx.clearRect(0,0,w,h);
@@ -73,35 +172,37 @@ function renderHelmet(canvas,base,pic,color,reverse){
     if(amount<=4||!data[i+3])continue;
     const k=Math.min(1,(amount-4)/36);
     const shine=r*.75+g*.25, shade=(b-shine)*1.16;
-    for(let c=0;c<3;c++)data[i+c]=data[i+c]*(1-k)+k*(shine+shade*rgb[c]);
+    const alpha=texture ? texture[i+3]/255 : 0;
+    for(let c=0;c<3;c++){
+      const paint=shine+shade*rgb[c];
+      const ink=texture?texture[i+c]*Math.min(1.08,.49+shade/270)+shine*.65:0;
+      data[i+c]=data[i+c]*(1-k)+k*(paint*(1-alpha)+ink*alpha);
+    }
   }
   ctx.putImageData(pixels,0,0);
-  if(!pic)return;
-  ctx.save();ctx.translate(w*(reverse ? .662 : .338),h*.306);
-  ctx.rotate(reverse ? .15 : -.15);ctx.scale(w*.164,h*.18);
-  ctx.beginPath();ctx.arc(0,0,1,0,2*Math.PI);
-  ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=.022;ctx.stroke();
-  ctx.clip();
-  const ratio=pic.naturalWidth/pic.naturalHeight;
-  const dx=Math.max(1,ratio),dy=Math.max(1,1/ratio);
-  ctx.drawImage(pic,-dx,-dy,2*dx,2*dy);
-  const finish=ctx.createLinearGradient(0,-1,0,1);
-  finish.addColorStop(0,'rgba(255,255,255,.29)');finish.addColorStop(.34,'rgba(255,255,255,0)');
-  finish.addColorStop(1,'rgba(5,10,23,.25)');ctx.fillStyle=finish;ctx.fillRect(-1,-1,2,2);
-  ctx.strokeStyle='#ffffff55';ctx.lineWidth=.024;ctx.stroke();ctx.restore();
 }
 async function dress(el,team,reverse){
   const canvas=el.querySelector('canvas');
   shell ||= image('assets/images/game-day-shell.webp');
-  crest ||= image('assets/images/logo/zynfl-logo.png');
+
   const prepared=teamArt(team);
-  const [base,mark]=await Promise.all([shell,crest]);
+  const base=await shell;
   if(!el.isConnected)return;
-  renderHelmet(canvas,base,mark,paint[team.owner]||'#24539d',reverse);
+  const cacheKey=team.owner+reverse;
+  const prior=finished.get(cacheKey);
+  if(prior)canvas.getContext('2d').drawImage(prior.canvas,0,0);
+  else renderHelmet(canvas,base,null,paint[team.owner]||'#24539d',reverse);
   const {pic,color}=await prepared;
   if(!pic||!el.isConnected)return;
   el.style.setProperty('--paint',color);
-  renderHelmet(canvas,base,pic,color,reverse);
+  if(prior?.pic===pic)return;
+  renderHelmet(canvas,base,pic,color,reverse,team.owner);
+  if(base){
+    const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
+    copy.getContext('2d').drawImage(canvas,0,0);
+    finished.set(cacheKey,{pic,canvas:copy});
+    if(finished.size>12)finished.delete(finished.keys().next().value);
+  }
 }
 function lineups(parent,g,week,ctx){
   const dialog=modal=document.createElement('dialog');
@@ -138,6 +239,80 @@ function panel(t,away,post){
    <div class="gd-caption ${t.name.length>24?'gd-long':t.name.length>19?'gd-medium':''}"><h2>${esc(t.name)}</h2><p>${esc(name)}</p></div></article>`;
 }
 const key=g=>g.id||[g.week,g.aId,g.bId].join(':');
+  function drawGame(root,area,g,week,teams,ctx,start,tabs=[],games=[]){
+    const weekNo=g.week;
+
+    const a=teams.get(g.aOwner),b=teams.get(g.bOwner);
+    const rival=(ctx.D?.rivalries || []).find(r=>r.owners.length===2 && r.owners.includes(a.owner) && r.owners.includes(b.owner));
+    const post=g.playoffs||weekNo>=start;
+    const label=post?`<i>/</i> Playoffs <i>/</i> Round ${Math.max(1,weekNo-start+1)}${g.consolation?'<i>/</i> Consolation':''}`:'<i>/</i> Regular season';
+    tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(games[i]===g)));
+    const proj=Number.isFinite(g.aProjected)&&Number.isFinite(g.bProjected);
+    const score=g.complete||!proj||(!tabs.length && (g.aScore!==0||g.bScore!==0));
+    const heading=tabs.length?'h1':'h3';
+    area.innerHTML=`<${heading} class="gd-label">Week ${weekNo} ${label}</${heading}>
+     <div class="gd-field">
+      ${panel(a,true,post)}
+      <div class="gd-middle">${rival?`<button class="gd-rival" aria-label="View ${esc(rival.name)} rivalry">
+       <img src="${esc(ctx.rivalryPhoto(rival.id))}" alt=""><span>${esc(rival.name)}</span></button>`:'<span class="gd-vs">VS</span>'}</div>
+      ${panel(b,false,post)}
+     </div>
+     <div class="gd-under">
+       <div class="gd-scores"><b>${points(score?g.aScore:g.aProjected)}</b><span>${g.complete?'Final':score?'Score':'Projected'}</span><b>${points(score?g.bScore:g.bProjected)}</b></div>
+       <button type="button" class="gd-open">View lineups</button>
+     </div>`;
+    area.querySelectorAll('.gd-team').forEach((el,i)=>{
+      const team=i?b:a;
+      dress(el,team,!!i);
+      el.querySelector('button').onclick=()=>ctx.profile(team.owner);
+    });
+    if(rival)area.querySelector('.gd-rival').onclick=()=>{
+      ctx.navigate('rivalry');ctx.showRivalry(rival.id);
+      document.getElementById('rivalryDetail')?.scrollIntoView({block:'start'});
+    };
+    area.querySelector('.gd-open').onclick=()=>lineups(root,g,week,ctx);
+  }
+function recap(root,weekNo,week,z,ctx){
+  const source=window.ZYNFL_PLAYOFF_LIVE||saved;
+  const start=source.settings?.playoffStart||15;
+  const teams=new Map(source.teams.map(t=>[t.owner,{...t,w:0,l:0,t:0,pf:0}]));
+  for(let i=1;i<=Math.min(weekNo,start-1);i++){
+    for(const game of z.weeks[i]?.games||[]){
+      if(!game.complete)continue;
+      for(const side of ['a','b']){
+        const t=teams.get(game[side+'Owner']);
+        if(!t)continue;
+        t.pf+=game[side+'Score'];
+        if(game.tied)t.t++;else if(t.owner===game.winner)t.w++;else t.l++;
+      }
+    }
+  }
+  const ranked=[...teams.values()].sort((a,b)=>(b.w+b.t/2)-(a.w+a.t/2)||b.pf-a.pf);
+  ranked.forEach((t,i)=>{t.rank=i+1;if(weekNo>=start&&!t.seed)t.seed=t.rank});
+  const featured=g=>{
+    const r=ctx.D.rivalries.find(r=>r.owners.includes(g.aOwner)&&r.owners.includes(g.bOwner));
+    return r?.id==='the-bean-bowl'?2:r?1:0;
+  };
+  const games=(week.games||[]).filter(g=>teams.has(g.aOwner)&&teams.has(g.bOwner))
+    .sort((a,b)=>Number(!!a.consolation)-Number(!!b.consolation)||Number(featured(b))-Number(featured(a))||Math.abs(a.aScore-a.bScore)-Math.abs(b.aScore-b.bScore));
+  if(!games.length){root.textContent='Matchups have not been posted for this week.';return}
+  for(const g of games){
+    for(const side of ['a','b']){
+      const t=teams.get(g[side+'Owner']);
+      t.name=g[side+'Team']||t.name;
+    }
+    const card=document.createElement('section');
+    card.className='game-day gd-mini';
+    card.setAttribute('aria-label',g.aOwner+' vs '+g.bOwner);
+    root.append(card);
+    drawGame(root,card,g,week,teams,ctx,start);
+    if(g.complete){
+      const scores=card.querySelectorAll('.gd-scores b');
+      if(g.winner)scores[g.winner===g.aOwner?0:1].classList.add('gd-won');
+    }
+  }
+}
+
 function mount(root,ctx){
   const season=[window.ZYNFL_PLAYOFF_LIVE,window.ZYNFL_YAHOO_SEASONS?.find(s=>s.year===2026),saved]
     .filter(s=>s?.league&&s.teams?.length&&s.games?.length)
@@ -155,40 +330,13 @@ function mount(root,ctx){
   const area=root.querySelector('.gd-current'),tabs=[...root.querySelectorAll('.gd-tabs button')];
   function draw(g){
     selected=key(g);
-    const a=teams.get(g.aOwner),b=teams.get(g.bOwner);
-    const rival=(ctx.D?.rivalries || []).find(r=>r.owners.length===2 && r.owners.includes(a.owner) && r.owners.includes(b.owner));
-    const start=season.settings?.playoffStart||15,post=g.playoffs||weekNo>=start;
-    const label=post?`<i>/</i> Playoffs <i>/</i> Round ${Math.max(1,weekNo-start+1)}${g.consolation?'<i>/</i> Consolation':''}`:'<i>/</i> Regular season';
-    tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(games[i]===g)));
-    const proj=Number.isFinite(g.aProjected)&&Number.isFinite(g.bProjected);
-    const score=g.complete||!proj;
-    area.innerHTML=`<h1 class="gd-label">Week ${weekNo} ${label}</h1>
-     <div class="gd-field">
-      ${panel(a,true,post)}
-      <div class="gd-middle">${rival?`<button class="gd-rival" aria-label="View ${esc(rival.name)} rivalry">
-       <img src="${esc(ctx.rivalryPhoto(rival.id))}" alt=""><span>${esc(rival.name)}</span></button>`:'<span class="gd-vs">VS</span>'}</div>
-      ${panel(b,false,post)}
-     </div>
-     <div class="gd-under">
-       <div class="gd-scores"><b>${points(score?g.aScore:g.aProjected)}</b><span>${g.complete?'Final':proj?'Projected':'Score'}</span><b>${points(score?g.bScore:g.bProjected)}</b></div>
-       <button type="button" class="gd-open">View lineups</button>
-     </div>`;
-    area.querySelectorAll('.gd-team').forEach((el,i)=>{
-      const team=i?b:a;
-      dress(el,team,!!i);
-      el.querySelector('button').onclick=()=>ctx.profile(team.owner);
-    });
-    if(rival)area.querySelector('.gd-rival').onclick=()=>{
-      ctx.navigate('rivalry');ctx.showRivalry(rival.id);
-      document.getElementById('rivalryDetail')?.scrollIntoView({block:'start'});
-    };
-    area.querySelector('.gd-open').onclick=()=>lineups(root,g,week,ctx);
+    drawGame(root,area,g,week,teams,ctx,season.settings?.playoffStart||15,tabs,games);
   }
   tabs.forEach((tab,i)=>tab.onclick=()=>{if(selected!==key(games[i]))draw(games[i])});
   draw(games.find(g=>key(g)===selected)||games[0]);
 }
 function destroy(){if(modal?.open)modal.close()}
-return {mount,destroy};
+return {mount,destroy,recap};
 })();
 
 
@@ -264,7 +412,7 @@ function sectionHeading(title,controls=''){return `<div class="section-heading">
 function recordCard(s){return `<article class="record-card"><div class="record-title">${s.title}</div><div class="record-value">${s.value}</div><div class="record-detail">${s.ties?.length?s.ties.join(' / '):s.owner}${s.team&&!s.ties?.length?` · ${s.team}`:''}${s.year?` · ${s.year}`:''}</div>${s.detail?`<div class="record-subdetail">${s.detail}</div>`:''}</article>`}
 function currentTeam(owner){return D.owners[owner]?.currentTeam||owner}
 function teamPhoto(owner){return M.teamPhotos?.[owner]||''}
-function rivalryPhoto(id){return RIVALRY_ART[id]||M.rivalryPhotos?.[id]||''}
+function rivalryPhoto(id){return RIVALRY_ART[id]?RIVALRY_ART[id]+'?v=crest3':M.rivalryPhotos?.[id]||''}
 
 function rivalryClaim(R,latest){const x=R.beltHolder||latest?.winner||'';const loser=latest?(latest.winner===R.owners[0]?R.owners[1]:R.owners[0]):'';switch(R.id){case'the-bean-bowl':return `${x} is the true Mexican`;case'lion-raven':return `${x} holds the Belt`;case'seoul-food':return `${x} is the true Korean`;case'fraternity-fued':return `${x} is the better Pike Brother`;case'durby':return `${x} holds the family name`;case'house-divided':return `${x} keeps 1400`;case'intellectual-dominance':return `${x} intellectually dominates ${loser}`;case'i35':return `${x} is the true Texan`;case'custody-battle':return `${x} is Rick's true father`;case'metlife-crisis':return `${x} controls New York`;case'eigenvalue':return `${x} holds the Belt`;case'summoner':return `${x} is the better Summoner`;case'oct13':return `${x} is the Birthday Boy`;default:return `${x} holds the Belt`}}
 

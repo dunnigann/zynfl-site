@@ -1,3 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081426"/><stop offset="1" stop-color="#173f68"/></linearGradient></defs>
-    <rect width="240" height="240" rx="34" fill="url(#g)"/><path d="M132 41 L147 59 L141 79 L153 98 L145 119 L153 139 L143 160 L131 172 L135 193 L119 201 L111 181 L99 166 L105 145 L95 128 L103 108 L95 92 L108 75 L106 56 Z" fill="#f7f7f7" stroke="#d7a842" stroke-width="7"/><circle cx="122" cy="121" r="23" fill="#c92335"/><path d="M122 98 A23 23 0 0 1 122 144 A11.5 11.5 0 0 0 122 121 A11.5 11.5 0 0 1 122 98Z" fill="#1653a2"/></svg>
+ <defs>
+ <linearGradient id="a" x2=".25" y2="1"><stop stop-color="#c02f49"/><stop offset="1" stop-color="#162a64"/></linearGradient>
+ <linearGradient id="rim" x2=".42" y2="1"><stop stop-color="#fffdee"/><stop offset=".5" stop-color="#adc6dd"/><stop offset=".56" stop-color="#fff"/><stop offset="1" stop-color="#8296af"/></linearGradient>
+ <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff4b9"/><stop offset=".6" stop-color="#ffc54b"/><stop offset="1" stop-color="#cc7321"/></linearGradient>
+ <path id="star" d="M0 -10 3 -3 10 -3 5 2 6 9 0 5 -6 9 -5 2 -10 -3 -3 -3Z"/>
+ </defs>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" fill="url(#rim)" stroke="#081322" stroke-width="6"/>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" transform="translate(9 9) scale(.925)" fill="url(#a)" stroke="#071425" stroke-width="5"/>
+ <path d="M120 23 200 47V113Q200 173 120 213Z" fill="#041020" opacity=".2"/>
+ <path d="M46 66V54L120 32 194 54V66M55 157Q71 179 96 190M185 157Q169 179 144 190" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+ <use href="#star" x="120" y="195" fill="url(#gold)"/>
+ <g stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path d="M134.8,39.0 157.9,78.1 164.4,99.6 164.7,137.8 154.6,156.0 130.5,162.4 109.2,176.2 85.2,179.0 82.2,160.9 87.1,136.1 75.3,101.6 95.1,96.0 76.9,67.6 78.5,64.6 90.4,65.8 100.8,50.8 119.7,49.2 131.0,47.0 134.8,39.0Z" stroke="#071327" stroke-width="5"/>
+<circle cx="120" cy="117" r="34" fill="#1454ab" stroke="#fff" stroke-width="5"/>
+<path d="M86 117a34 34 0 0 1 68 0a17 17 0 0 0-34 0a17 17 0 0 1-34 0" fill="#d62640" transform="rotate(32 120 117)"/></g>
+ </svg>

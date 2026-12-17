@@ -1,3 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071323"/><stop offset="1" stop-color="#173f68"/></linearGradient></defs>
-    <rect width="240" height="240" rx="34" fill="url(#g)"/><g stroke="#f0cb70" stroke-width="8"><line x1="75" y1="85" x2="120" y2="120"/><line x1="120" y1="120" x2="169" y2="83"/><line x1="120" y1="120" x2="151" y2="174"/><line x1="120" y1="120" x2="72" y2="168"/></g><g stroke="#fff" stroke-width="5"><circle cx="75" cy="85" r="22" fill="#c92335"/><circle cx="169" cy="83" r="25" fill="#1653a2"/><circle cx="151" cy="174" r="21" fill="#58a96b"/><circle cx="72" cy="168" r="18" fill="#a563d1"/><circle cx="120" cy="120" r="28" fill="#d7a842"/></g><text x="120" y="128" text-anchor="middle" font-size="22" font-family="Arial Black,Arial" font-weight="900" fill="#081426">λ</text></svg>
+ <defs>
+ <linearGradient id="a" x2=".25" y2="1"><stop stop-color="#254480"/><stop offset="1" stop-color="#121d39"/></linearGradient>
+ <linearGradient id="rim" x2=".42" y2="1"><stop stop-color="#fffdee"/><stop offset=".5" stop-color="#adc6dd"/><stop offset=".56" stop-color="#fff"/><stop offset="1" stop-color="#8296af"/></linearGradient>
+ <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff4b9"/><stop offset=".6" stop-color="#ffc54b"/><stop offset="1" stop-color="#cc7321"/></linearGradient>
+ <path id="star" d="M0 -10 3 -3 10 -3 5 2 6 9 0 5 -6 9 -5 2 -10 -3 -3 -3Z"/>
+ </defs>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" fill="url(#rim)" stroke="#081322" stroke-width="6"/>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" transform="translate(9 9) scale(.925)" fill="url(#a)" stroke="#071425" stroke-width="5"/>
+ <path d="M120 23 200 47V113Q200 173 120 213Z" fill="#041020" opacity=".2"/>
+ <path d="M46 66V54L120 32 194 54V66M55 157Q71 179 96 190M185 157Q169 179 144 190" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+ <use href="#star" x="120" y="195" fill="url(#gold)"/>
+ <g stroke-linejoin="round" stroke-linecap="round" fill="#fff"><g stroke="#88ccff" stroke-width="5" fill="none"><path d="M120 47 62 112 120 175 178 112ZM62 112H178M120 47V175"/></g>
+<g fill="#ec344c" stroke="white" stroke-width="4"><circle cx="120" cy="48" r="10"/><circle cx="120" cy="174" r="10"/><circle cx="61" cy="112" r="10"/><circle cx="179" cy="112" r="10"/></g>
+<circle cx="120" cy="112" r="40" fill="#0e1e3b" stroke="#ffc457" stroke-width="4"/>
+<path d="M100 82H117L144 140H128L117 115 104 140H89L111 102Z"/></g>
+ </svg>

@@ -1,3 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b3562"/><stop offset="1" stop-color="#b51f33"/></linearGradient></defs>
-    <rect width="240" height="240" rx="34" fill="url(#g)"/><ellipse cx="120" cy="154" rx="84" ry="30" fill="#d7a842" stroke="#fff" stroke-width="7"/><path d="M76 149 Q84 70 120 68 Q156 70 164 149 Z" fill="#d7a842" stroke="#fff" stroke-width="7"/><path d="M91 116 Q120 130 149 116" fill="none" stroke="#b51f33" stroke-width="9"/><circle cx="120" cy="92" r="6" fill="#b51f33"/><path d="M53 154 Q120 180 187 154" fill="none" stroke="#b51f33" stroke-width="8"/></svg>
+ <defs>
+ <linearGradient id="a" x2=".25" y2="1"><stop stop-color="#c73940"/><stop offset="1" stop-color="#450c29"/></linearGradient>
+ <linearGradient id="rim" x2=".42" y2="1"><stop stop-color="#fffdee"/><stop offset=".5" stop-color="#adc6dd"/><stop offset=".56" stop-color="#fff"/><stop offset="1" stop-color="#8296af"/></linearGradient>
+ <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff4b9"/><stop offset=".6" stop-color="#ffc54b"/><stop offset="1" stop-color="#cc7321"/></linearGradient>
+ <path id="star" d="M0 -10 3 -3 10 -3 5 2 6 9 0 5 -6 9 -5 2 -10 -3 -3 -3Z"/>
+ </defs>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" fill="url(#rim)" stroke="#081322" stroke-width="6"/>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" transform="translate(9 9) scale(.925)" fill="url(#a)" stroke="#071425" stroke-width="5"/>
+ <path d="M120 23 200 47V113Q200 173 120 213Z" fill="#041020" opacity=".2"/>
+ <path d="M46 66V54L120 32 194 54V66M55 157Q71 179 96 190M185 157Q169 179 144 190" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+ <use href="#star" x="120" y="195" fill="url(#gold)"/>
+ <g stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path d="M120 46V71M69 61 85 80M171 61 155 80M47 88 71 99M193 88 169 99" stroke="url(#gold)" stroke-width="6"/>
+<ellipse cx="120" cy="142" rx="83" ry="29" stroke="#1b1421" stroke-width="7" fill="url(#gold)"/>
+<path d="M41 141Q120 173 199 141Q175 176 120 176Q66 176 41 141" fill="#d88933" stroke="#fff1ba" stroke-width="4"/>
+<path d="M66 139Q79 69 102 69L120 75 138 69Q161 69 174 139Q120 158 66 139" fill="url(#gold)" stroke="#40172a" stroke-width="5"/>
+<path d="M73 115Q120 131 167 115L171 132Q120 148 69 132Z" fill="#a61d34"/>
+<path d="M84 126 96 135 109 128 121 138 133 128 146 135 156 126" stroke="#fff0a6" stroke-width="4" fill="none"/>
+<use href="#star" x="120" y="101" fill="#8f1734"/></g>
+ </svg>

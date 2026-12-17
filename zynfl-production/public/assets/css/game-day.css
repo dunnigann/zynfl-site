@@ -172,3 +172,67 @@ dialog.gd-sheet{margin:auto;padding:1.4rem;width:min(730px,95vw);max-height:92sv
  .gd-tabs button{min-height:45px}
  .gd-under{padding-block:8px}
 }
+
+/* The crest fits the same cutout at all three sizes. */
+body .rivalry-icon-card .rivalry-icon-logo,
+body .rivalry-emblem img,.rivalry-library .rivalry-icon-logo img,.game-day .gd-rival img{
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ object-fit:contain;overflow:visible;filter:drop-shadow(0 3px 3px #07112038)
+}
+body .rivalry-icon-card .rivalry-icon-logo{filter:none}
+.game-day .gd-rival img{width:min(8.7vw,146px)}
+body:has(.gd-mini) .site-footer{display:block}
+.gd-week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:1.5rem auto 3rem;max-width:1840px}
+.game-day.gd-mini{
+ container-type:inline-size;min-height:0;min-width:0;overflow:hidden;border-radius:13px;
+ box-shadow:0 4px 16px #020b1910;border:1px solid var(--pb-rule);background:var(--pb-panel)
+}
+#app .gd-mini .gd-label{font:800 clamp(.61rem,1.75cqw,.77rem)/1.2 DM,sans-serif;letter-spacing:.12em;padding:13px 0}
+.gd-mini .gd-field{--height:25cqw;min-height:0;grid-template-columns:42% 16% 42%}
+.gd-mini .gd-team{padding:6cqw 0 2.8cqw}
+.gd-mini .gd-tag,.gd-mini .gd-info{left:2.4cqw;right:auto;align-items:flex-start}
+.gd-mini .gd-home :is(.gd-tag,.gd-info){right:2.4cqw;left:auto;align-items:flex-end}
+.gd-mini .gd-tag{top:2.4cqw;gap:4px}
+.gd-mini .gd-tag b{font-size:2.3cqw}
+.gd-mini .gd-tag span{font-size:1.45cqw;padding:.38cqw .85cqw}
+.gd-mini .gd-info{position:absolute;display:flex;top:49%;transform:translateY(-50%);margin:0;gap:2.4cqw}
+.gd-mini .gd-info div{font-size:1.33cqw;text-align:inherit}
+.gd-mini .gd-info strong{font-size:3.25cqw}
+.gd-mini .gd-hat{width:79%;left:11%}
+.gd-mini .gd-home .gd-hat{left:-11%}
+.gd-mini .gd-caption{width:96%;gap:.7cqw;margin-top:2cqw;padding-inline:.4cqw}
+#app .gd-mini .gd-caption h2{font-size:3.15cqw;min-height:3.65cqw;align-content:center}
+#app .gd-mini .gd-medium h2{font-size:2.8cqw}
+#app .gd-mini .gd-long h2{font-size:2.33cqw}
+#app .gd-mini .gd-caption p{font-size:clamp(.77rem,2.15cqw,1.15rem)}
+.gd-mini .gd-middle{bottom:2.5cqw;transform:none}
+.gd-mini .gd-rival{gap:.9cqw;font-size:1.95cqw;overflow-wrap:anywhere}
+.gd-mini .gd-rival img{width:10.5cqw}
+.gd-mini .gd-vs{font-size:6.3cqw}
+.gd-mini .gd-under{padding:14px 0;gap:10px}
+.gd-mini .gd-scores{font-size:.68rem;gap:2.9cqw}
+.gd-mini .gd-scores b{font-size:clamp(1.45rem,4.45cqw,2.2rem)}
+.gd-mini .gd-scores b.gd-won{color:var(--pb-red)}
+.gd-mini .gd-open{width:10rem;min-height:44px;font-size:.9rem}
+@media(max-width:1150px){.gd-week{grid-template-columns:minmax(0,1fr);max-width:860px}}
+@container(max-width:550px){
+ .gd-mini .gd-field{--height:34cqw;grid-template-columns:40% 20% 40%}
+ .gd-mini .gd-team{padding:55px 0 14px}
+ .gd-mini .gd-tag{top:11px}
+ .gd-mini .gd-tag b{font-size:.92rem}
+ .gd-mini .gd-tag span{font-size:clamp(.51rem,2.4cqw,.68rem);padding:3px 5px}
+ .gd-mini .gd-hat{width:112%;left:6%}
+ .gd-mini .gd-home .gd-hat{left:-6%}
+ .gd-mini .gd-team .gd-info{position:static;transform:none;margin-top:13px;display:flex;flex-direction:row;gap:3cqw;order:3}
+ .gd-mini .gd-info div{font-size:.54rem;text-align:center}
+ .gd-mini .gd-info strong{font-size:1.06rem}
+ .gd-mini .gd-rival img{width:15cqw}
+ .gd-mini .gd-middle{bottom:9cqw}
+ .gd-mini .gd-rival{font-size:3.1cqw}
+ #app .gd-mini .gd-caption h2{font-size:4.4cqw;min-height:3.3em}
+ #app .gd-mini .gd-label{font-size:clamp(.51rem,2.54cqw,.69rem);letter-spacing:.06em}
+ .gd-mini .gd-label i{margin-inline:1px}
+ .gd-mini .gd-vs{font-size:7.2cqw}
+}
+@media(max-width:800px){.game-day:not(.gd-mini) .gd-rival img{width:15vw}}
+

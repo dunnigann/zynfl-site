@@ -1,3 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081426"/><stop offset="1" stop-color="#562433"/></linearGradient></defs>
-    <rect width="240" height="240" rx="34" fill="url(#g)"/><rect x="54" y="55" width="132" height="132" rx="18" fill="#f7f7f7" stroke="#fff" stroke-width="6"/><rect x="54" y="55" width="132" height="42" rx="18" fill="#b51f33"/><rect x="54" y="81" width="132" height="16" fill="#b51f33"/><circle cx="82" cy="57" r="7" fill="#081426"/><circle cx="158" cy="57" r="7" fill="#081426"/><text x="120" y="87" text-anchor="middle" font-size="20" font-family="Arial Black,Arial" font-weight="900" fill="#fff">OCT</text><text x="120" y="156" text-anchor="middle" font-size="55" font-family="Arial Black,Arial" font-weight="900" fill="#081426">13</text></svg>
+ <defs>
+ <linearGradient id="a" x2=".25" y2="1"><stop stop-color="#314562"/><stop offset="1" stop-color="#111728"/></linearGradient>
+ <linearGradient id="rim" x2=".42" y2="1"><stop stop-color="#fffdee"/><stop offset=".5" stop-color="#adc6dd"/><stop offset=".56" stop-color="#fff"/><stop offset="1" stop-color="#8296af"/></linearGradient>
+ <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff4b9"/><stop offset=".6" stop-color="#ffc54b"/><stop offset="1" stop-color="#cc7321"/></linearGradient>
+ <path id="star" d="M0 -10 3 -3 10 -3 5 2 6 9 0 5 -6 9 -5 2 -10 -3 -3 -3Z"/>
+ </defs>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" fill="url(#rim)" stroke="#081322" stroke-width="6"/>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" transform="translate(9 9) scale(.925)" fill="url(#a)" stroke="#071425" stroke-width="5"/>
+ <path d="M120 23 200 47V113Q200 173 120 213Z" fill="#041020" opacity=".2"/>
+ <path d="M46 66V54L120 32 194 54V66M55 157Q71 179 96 190M185 157Q169 179 144 190" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+ <use href="#star" x="120" y="195" fill="url(#gold)"/>
+ <g stroke-linejoin="round" stroke-linecap="round" fill="#fff"><rect x="58" y="61" width="124" height="107" rx="10"/>
+<path d="M58 98V68Q58 60 68 60H172Q182 60 182 68V98Z" fill="#c5253d"/>
+<path d="M79 50V73M161 50V73" stroke="url(#rim)" stroke-width="10"/>
+<text x="120" y="89" fill="white" font-family="Arial,sans-serif" font-weight="1000" font-size="24" text-anchor="middle" textLength="55" lengthAdjust="spacingAndGlyphs">OCT</text><text x="120" y="157" fill="#112440" font-family="Arial,sans-serif" font-weight="1000" font-size="70" text-anchor="middle" textLength="80" lengthAdjust="spacingAndGlyphs">13</text></g>
+ </svg>

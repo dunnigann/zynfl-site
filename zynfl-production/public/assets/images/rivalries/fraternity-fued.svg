@@ -1,3 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101d31"/><stop offset="1" stop-color="#612933"/></linearGradient></defs>
-    <rect width="240" height="240" rx="34" fill="url(#g)"/><rect x="78" y="42" width="84" height="156" rx="20" fill="#d7a842" stroke="#fff" stroke-width="7"/><rect x="86" y="53" width="68" height="12" rx="6" fill="#1c314d"/><ellipse cx="120" cy="50" rx="35" ry="9" fill="#bfc7cf"/><text x="120" y="128" text-anchor="middle" font-size="34" font-family="Arial Black,Arial" font-weight="900" fill="#081426">PIKE</text><path d="M96 151 H144" stroke="#b51f33" stroke-width="8"/><path d="M103 170 H137" stroke="#081426" stroke-width="6"/></svg>
+ <defs>
+ <linearGradient id="a" x2=".25" y2="1"><stop stop-color="#8e2033"/><stop offset="1" stop-color="#34182e"/></linearGradient>
+ <linearGradient id="rim" x2=".42" y2="1"><stop stop-color="#fffdee"/><stop offset=".5" stop-color="#adc6dd"/><stop offset=".56" stop-color="#fff"/><stop offset="1" stop-color="#8296af"/></linearGradient>
+ <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff4b9"/><stop offset=".6" stop-color="#ffc54b"/><stop offset="1" stop-color="#cc7321"/></linearGradient>
+ <path id="star" d="M0 -10 3 -3 10 -3 5 2 6 9 0 5 -6 9 -5 2 -10 -3 -3 -3Z"/>
+ </defs>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" fill="url(#rim)" stroke="#081322" stroke-width="6"/>
+ <path d="M120 7 217 36V115Q217 181 120 232Q23 181 23 115V36Z" transform="translate(9 9) scale(.925)" fill="url(#a)" stroke="#071425" stroke-width="5"/>
+ <path d="M120 23 200 47V113Q200 173 120 213Z" fill="#041020" opacity=".2"/>
+ <path d="M46 66V54L120 32 194 54V66M55 157Q71 179 96 190M185 157Q169 179 144 190" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+ <use href="#star" x="120" y="195" fill="url(#gold)"/>
+ <g stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path d="M82 52H158V62L166 72V155L155 167H85L74 155V72L82 62Z" fill="url(#gold)" stroke="#fff" stroke-width="4"/>
+<path d="M82 57H158M82 159H158" stroke="#28334a" stroke-width="5"/>
+<path d="M66 91 174 74V129L66 146Z" fill="#90162c" stroke="white" stroke-width="4"/>
+<g transform="rotate(-9 120 110)"><text x="120" y="124" fill="white" font-family="Arial,sans-serif" font-weight="1000" font-size="39" text-anchor="middle" textLength="90" lengthAdjust="spacingAndGlyphs">PIKE</text></g></g>
+ </svg>
