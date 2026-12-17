@@ -81,7 +81,7 @@ function logoURL(value) {
   return null;
 }
 
-function teamArtwork(payload) {
+function teamArtwork(payload, archive=false) {
   const urls = {};
   function collect(obj, key, found=[]) {
     if (obj && typeof obj === 'object') for (const [k,v] of Object.entries(obj)) {
@@ -97,7 +97,11 @@ function teamArtwork(payload) {
     const variants = collect(group, 'team_logo').flat().filter(Boolean);
     const ordered = variants.sort((a,b) => Number(b.size==='large') - Number(a.size==='large'));
     const url = [...ordered.map(v=>v.url), ...collect(group, 'url')].map(logoURL).find(Boolean);
-    if (url) urls[id]=url;
+    if (url && archive) {
+      const names=['','hurtsdonut','anniesboobs','beginnersluck','cheesecurds','dirtymiketheboys','eljefe','longspurs','playinwithmyditka','slimshiesty','stroudschicken','watchinggolf','yinzer4life'];
+      const name=String(collect(raw,'name')[0]||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+      if (name===names[id] || (id===9 && name==='slimsheisty')) urls[id]=url;
+    } else if (url) urls[id]=url;
   }
   return urls;
 }
@@ -211,6 +215,19 @@ export class YahooConnection extends DurableObject {
   seasonCache(){return this.cache ||= new SeasonCache(this);}
   async publicSeason(year){return this.seasonCache().public(year);}
   // Share one authenticated /teams read between all matchups and all visitors.
+  async dirtyArtwork(){
+    const key='dirty:461:220908:logos';
+    const prev=await this.ctx.storage.get(key);
+    if(prev?.until>Date.now())return prev.urls;
+    if(!this.dirtyPending)this.dirtyPending=(async()=>{
+      let urls=prev?.urls||{};
+      try{urls={...urls,...teamArtwork(await this.read('league/461.l.220908/teams'),true)};}
+      finally{await this.ctx.storage.put(key,{urls,until:Date.now()+(Object.keys(urls).length===12?86400000:300000)});}
+      return urls;
+    })().finally(()=>{this.dirtyPending=null});
+    return this.dirtyPending;
+  }
+
   async teamLogoURL(id) {
     const key='teamArtwork:2026';
     const previous=await this.ctx.storage.get(key);
@@ -357,6 +374,10 @@ export default {
         return response;
       }
       if(url.pathname==='/api/yahoo/nfl'){const week=Number(url.searchParams.get('week'));if(!Number.isInteger(week)||week<1||week>18)return json({error:'invalid_week'},400);return json(await connection.nflWeek(week));}
+      if(url.pathname==='/api/yahoo/dirty-2025-logos' && Date.now()<Date.parse('2027-01-01T00:00:00Z')){
+        const urls=await connection.dirtyArtwork();
+        return json({count:Object.keys(urls).length,urls});
+      }
       if(logoMatch)return await serveLogo(connection, Number(logoMatch[1]));
       if(publicMatch)return json(await connection.publicSeason(Number(publicMatch[1])));
       const authorized = await sameSecret(url.searchParams.get('setup') || request.headers.get('X-ZYNFL-Setup'), env.YAHOO_SETUP_TOKEN);
