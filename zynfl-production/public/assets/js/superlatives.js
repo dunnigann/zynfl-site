@@ -159,7 +159,7 @@ const splitAwards=(()=>{
   long('Fantasy God','diff','Largest PF − PA');
   long('Loser','diff','Smallest PF − PA',true);
   long('COTY','eff','Highest average weekly lineup efficiency');
-  long('Spectator Sport','bench','Most points on the bench, excluding IR');
+  long('Spectator Sport','unused','Most points left unused in a legal lineup');
   long('Out Guys','own','Starter points from players drafted by that manager');
   long('Moneyball','other','Starter points from players not drafted by that manager');
   long('True Gambler','kd','Kicker + defense starter points');
