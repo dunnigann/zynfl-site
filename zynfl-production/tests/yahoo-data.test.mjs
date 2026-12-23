@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as Y from '../src/yahoo-data.mjs';
 import {coverage,SeasonCache} from '../src/yahoo-cache.mjs';
 import {DatabaseSync} from 'node:sqlite';
+await import('../public/assets/js/engine.js');
 await import('../public/assets/js/yahoo-model.js');
 const model=globalThis.ZYNFL_YAHOO_MODEL;
 const scripts=['zynfl-data.js','adp-2026.js','media.js','season-2026-data.js','week-5-2026.js','snapshot-corrections.js','season-sync.js','archive-audit.js','season-2026-leaders.js','transactions-2026-data.js','transaction-sync.js'];

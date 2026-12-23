@@ -1,13 +1,14 @@
 import * as Y from './yahoo-data.mjs';
+import '../public/assets/js/engine.js';
 import '../public/assets/js/power-outlook.js';
 const MINUTE=60000, HOUR=60*MINUTE, DAY=24*HOUR;
 export function publishDueRankings(s,inputs,now=Date.now()){
-  if(s.year!==2026)return false;
+  if(s.year!==globalThis.LeagueRules.current)return false;
   s.powerRankings ||= {};let changed=false;
   for(let week=1;week<=s.league.currentWeek;week++){
     if(s.powerRankings[week])continue;
     const games=s.games.filter(g=>g.week===week&&!g.playoffs),release=globalThis.ZYNFL_OUTLOOK.releaseAt(s,week);
-    if(!release||now<Date.parse(release)||games.length!==6||games.some(g=>!g.complete))continue;
+    if(!release||now<Date.parse(release)||games.length*2!==globalThis.LeagueRules.seasons[s.year].teamCount||games.some(g=>!g.complete))continue;
     if(games.some(g=>[g.aId,g.bId].some(id=>!s.rosterFinal?.[`${week}:${id}`])))continue;
     const reconstructed=week<=5||now-Date.parse(release)>DAY;
     const currentReady=s.teams.every(t=>(s.weeks[s.league.currentWeek]?.players||[]).filter(p=>p.owner===t.owner).length>=9);
@@ -42,7 +43,7 @@ export class SeasonCache {
   }
   save(s){s.coverage=coverage(s);const {weeks,...header}=s;this.c.ctx.storage.transactionSync(()=>{this.write(`season:${s.year}`,{...header,weekKeys:Object.keys(weeks)});for(const [w,data]of Object.entries(weeks))this.write(`week:${s.year}:${w}`,data);});this.memory.set(s.year,s);}
   async ensureOutlook(s){
-    if(s.year!==2026)return;
+    if(s.year!==globalThis.LeagueRules.current)return;
     this.outlookInputs ||= (async()=>{const r=await this.c.env.ASSETS.fetch(new Request('https://zynfl.com/data/outlook-inputs.json'));if(!r.ok)throw Error('outlook_inputs_unavailable');return r.json();})();
     const inputs=await this.outlookInputs;
     // Keep editions already published by a concurrent visitor refresh.

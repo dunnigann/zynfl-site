@@ -5,7 +5,10 @@ const ORIGIN = 'https://zynfl.com';
 const PUBLIC_ORIGINS = new Set([ORIGIN, 'https://www.zynfl.com']);
 const CALLBACK = `${ORIGIN}/auth/yahoo/callback`;
 const API = 'https://fantasysports.yahooapis.com/fantasy/v2/';
-const YEARS = [2024, 2025, 2026];
+const {current:ACTIVE,seasons:registered}=globalThis.LeagueRules;
+const YEARS=Object.keys(registered).map(Number).filter(y=>registered[y].provider==='yahoo');
+const ARCHIVE=YEARS.filter(y=>y!==ACTIVE);
+const registeredPath=match=>match&&YEARS.includes(Number(match[1]))?match:null;
 const encoder = new TextEncoder();
 const nonce = () => crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '');
 const json = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
@@ -229,14 +232,14 @@ export class YahooConnection extends DurableObject {
   }
 
   async teamLogoURL(id) {
-    const key='teamArtwork:2026';
+    const key='teamArtwork:'+ACTIVE;
     const previous=await this.ctx.storage.get(key);
     if (previous?.nextRead>Date.now()) return previous.urls[id] || null;
     if (!this.artRequest) {
       this.artRequest=(async()=>{
         let urls=previous?.urls || {}, retry=300000;
         try {
-          const latest=teamArtwork(await this.leagueRead(2026,'teams'));
+          const latest=teamArtwork(await this.leagueRead(ACTIVE,'teams'));
           if (Object.keys(latest).length) {
             urls={...urls,...latest};
             retry=Object.keys(latest).length===12?21600000:1800000;
@@ -252,18 +255,18 @@ export class YahooConnection extends DurableObject {
 
   async scheduledRefresh(){
     const cache=this.seasonCache();
-    await cache.refresh(2026,{maintenance:true});
+    await cache.refresh(ACTIVE,{maintenance:true});
     // Historical data is resumable and gets a slow correction sweep afterward.
     const next=Number(await this.ctx.storage.get('archiveCursor')||0);
-    await cache.refresh([2024,2025][next%2],{maintenance:true});
+    if(ARCHIVE.length)await cache.refresh(ARCHIVE[next%ARCHIVE.length],{maintenance:true});
     await this.ctx.storage.put('archiveCursor',next+1);
   }
 
   async nflWeek(week){
-    const cache=this.seasonCache(),key=`nfl:2026:${week}`,old=cache.read(key);
+    const cache=this.seasonCache(),key=`nfl:${ACTIVE}:${week}`,old=cache.read(key);
     if(old&&Date.now()-old.at<120000)return old.data;
     try{
-      const response=await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=${week}`,{signal:AbortSignal.timeout(12000)});
+      const response=await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${ACTIVE}&seasontype=2&week=${week}`,{signal:AbortSignal.timeout(12000)});
       if(!response.ok)throw Error('nfl_unavailable');
       const raw=await boundedJSON(response),alias=x=>({WSH:'WAS',JAC:'JAX'}[x]||x);
       const games=(raw.events||[]).flatMap(e=>{const c=e.competitions?.[0],teams=c?.competitors||[];if(teams.length!==2)return [];return [[alias(teams[0].team.abbreviation),alias(teams[1].team.abbreviation),Number(teams[0].score||0),Number(teams[1].score||0),e.status?.type?.completed?'FINAL':e.status?.type?.state==='in'?'LIVE':'UPCOMING',e.date]];});
@@ -279,11 +282,11 @@ export class YahooConnection extends DurableObject {
     }
     const unique = [...new Map(leagues.map(x => [x.key, x])).values()];
     await this.ctx.storage.put('leagues', unique);
-    const current = unique.find(x => x.year === 2026 && x.id === '800556');
+    const current = unique.find(x => x.year === ACTIVE && x.id === registered[ACTIVE].key.split('.').pop());
     if (current) {
-      const selected = { '2026': current.key };
+      const selected = { [ACTIVE]: current.key };
       // Only unambiguous ZYNFL historical leagues are selected automatically.
-      for (const year of [2024, 2025]) {
+      for (const year of ARCHIVE) {
         const candidates = unique.filter(x => x.year === year && (/zynfl/i.test(x.name || '') || /uchicago_zynfl/i.test(x.url || '')));
         if (candidates.length === 1) selected[String(year)] = candidates[0].key;
       }
@@ -295,7 +298,7 @@ export class YahooConnection extends DurableObject {
   async diagnostics() {
     const access = await this.accessToken();
     const results = [];
-    for (const path of ['games;game_codes=nfl;is_available=1', ...[2026, 2025, 2024].map(year => `users;use_login=1/games;game_codes=nfl;seasons=${year}/leagues`)]) {
+    for (const path of ['games;game_codes=nfl;is_available=1', ...YEARS.slice().reverse().map(year => `users;use_login=1/games;game_codes=nfl;seasons=${year}/leagues`)]) {
       const response = await fetch(`${API}${path}?format=json`, { headers: { Authorization: `Bearer ${access}` }, signal: AbortSignal.timeout(20_000) });
       const data = await boundedJSON(response);
       const raw = data.error?.description || data.error?.detail || '';
@@ -349,7 +352,7 @@ export default {
     const url = new URL(request.url);
     const dynamic = url.pathname.startsWith('/auth/yahoo') || url.pathname.startsWith('/api/yahoo/');
     if (!dynamic) return env.ASSETS.fetch(request);
-    const publicMatch = url.pathname.match(/^\/api\/yahoo\/season\/(2024|2025|2026)$/);
+    const publicMatch = registeredPath(url.pathname.match(/^\/api\/yahoo\/season\/([0-9]{4})$/));
     const logoMatch = url.pathname.match(/^\/api\/yahoo\/team-logo\/([1-9]|1[0-2])$/);
     const publicRead = !!logoMatch || !!publicMatch || ['/api/yahoo/status', '/api/yahoo/nfl'].includes(url.pathname);
     // Both website addresses serve the public feed. OAuth and owner operations
@@ -392,14 +395,14 @@ export default {
       if (url.pathname === '/api/yahoo/refresh') { await connection.scheduledRefresh(); return json({ok:true}); }
       if (url.pathname === '/api/yahoo/discover') return json(await connection.discover());
       if (url.pathname === '/api/yahoo/diagnostics') return json(await connection.diagnostics());
-      const source = url.pathname.match(/^\/api\/yahoo\/source\/(2024|2025|2026)\/(metadata|settings|standings|draft|scoreboard|rosters|schedule|transactions|players|player-week|team-roster)$/);
+      const source = registeredPath(url.pathname.match(/^\/api\/yahoo\/source\/([0-9]{4})\/(metadata|settings|standings|draft|scoreboard|rosters|schedule|transactions|players|player-week|team-roster)$/));
       if (source) {
         const week = Number(url.searchParams.get('week') || 1), start = Number(url.searchParams.get('start') || 0);
         const position = url.searchParams.get('position') || 'ALL';
         if (!Number.isInteger(week) || week < 1 || week > 18 || !Number.isInteger(start) || start < 0 || start > 10000 || !['ALL','QB','RB','WR','TE','K','DEF'].includes(position)) return json({ error: 'invalid_parameters' }, 400);
         return json(await connection.sourceRead(Number(source[1]), source[2], week, start, position, url.searchParams.get('keys') || ''));
       }
-      const match = url.pathname.match(/^\/api\/yahoo\/league\/(2024|2025|2026)\/(metadata|settings|standings|teams|transactions|draft|scoreboard)$/);
+      const match = registeredPath(url.pathname.match(/^\/api\/yahoo\/league\/([0-9]{4})\/(metadata|settings|standings|teams|transactions|draft|scoreboard)$/));
       if (match) {
         const week = url.searchParams.get('week');
         if (week && !/^(?:[1-9]|1[0-8])$/.test(week)) return json({ error: 'invalid_week' }, 400);

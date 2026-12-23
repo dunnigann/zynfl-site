@@ -1,11 +1,8 @@
-// Only these three ZYNFL leagues may be published. Account/manager credentials
-// and private Yahoo metadata never enter a public snapshot.
-export const LEAGUES = { 2024: '449.l.1118810', 2025: '461.l.518801', 2026: '470.l.800556' };
-export const OWNERS = {
-  2024: { 1:'Tina',2:'Quinn',3:'Chuck',4:'Calvin',5:'Daniel',6:'Rick',7:'Brock',8:'Liam',9:'Isaac',10:'Jack',11:'Nick',12:'Santi' },
-  2025: { 1:'Tina',2:'Quinn',3:'Chuck',4:'Leo',5:'Daniel',6:'Rick',7:'Brock',8:'Liam',9:'Isaac',10:'Jack',11:'Nick',12:'Santi' },
-  2026: { 1:'Tina',2:'Quinn',3:'Chuck',4:'Leo',5:'Akhil',6:'Mitchell',7:'Brock',8:'Liam',9:'Isaac',10:'Jack',11:'Nick',12:'Santi' }
-};
+// The public registry is also the allowlist for league reads.
+import '../public/assets/js/rulebook.js';
+const entries=Object.entries(globalThis.LeagueRules.seasons).filter(([,s])=>s.provider==='yahoo');
+export const LEAGUES=Object.fromEntries(entries.map(([y,s])=>[y,s.key]));
+export const OWNERS=Object.fromEntries(entries.map(([y,s])=>[y,s.owners]));
 export const round = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 export function find(root, key) {
   if (!root || typeof root !== 'object') return [];

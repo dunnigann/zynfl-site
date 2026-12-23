@@ -6,16 +6,7 @@ const round=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
 const sum=(a,f=x=>x)=>round(a.reduce((n,x)=>n+Number(f(x)||0),0));
 const starter=p=>!['BN','IR','IR+'].includes(p.slot);
 const record=x=>`${x.w}-${x.l}${x.t?'-'+x.t:''}`;
-const slots=['QB','RB','RB','WR','WR','TE','FLEX','K','DEF'];
-function optimal(roster){
- const pool=roster.filter(p=>!['IR','IR+'].includes(p.slot)&&Number.isFinite(p.points));let best={score:0,ids:[]};
- for(const flex of [null,...pool.filter(p=>['RB','WR','TE'].includes(p.position))]){
-  const picks=flex?[flex]:[];
-  for(const [pos,n]of [['QB',1],['RB',2],['WR',2],['TE',1],['K',1],['DEF',1]])picks.push(...pool.filter(p=>p!==flex&&p.position===pos).sort((a,b)=>b.points-a.points).slice(0,n));
-  const score=sum(picks,p=>p.points);
-  if(picks.length>best.ids.length||picks.length===best.ids.length&&score>best.score)best={score,ids:picks.map(p=>p.id||p.playerId)};
- }return best;
-}
+const optimal=(roster,year)=>globalThis.LeagueEngine.yahooOptimal(roster,year);
 function gameView(g,s){
  let stage=`Week ${g.week}`,placement=null;
  if(g.playoffs){
@@ -38,14 +29,14 @@ function transactionsLegacy(s){
  return {asOf:s.updatedAt,transactions:rows.sort((a,b)=>a.timestamp-b.timestamp),summary,complete:s.transactionsComplete};
 }
 function build(base,seasons){
- const d=structuredClone(base.ZYNFL_DATA),z=structuredClone(base.ZYNFL_2026),latest=seasons.find(s=>s.year===2026);
+ const d=structuredClone(base.ZYNFL_DATA),z=structuredClone(base.ZYNFL_2026),latest=seasons.find(s=>s.year===LeagueRules.current);
  const oldPlayers=d.players;const playerMap=new Map();
  const ensure=(p)=>{let x=playerMap.get(String(p.playerId));if(!x){x={key:`id:${p.playerId}`,playerId:String(p.playerId),name:p.name,position:p.position,headshot:p.headshot||'',history:[],drafts:[],seasons:[],owners:[],starts:0,bench:0,ir:0,starterPoints:0,rosterPoints:0,avgDraft:null};playerMap.set(x.playerId,x);}if(p.headshot)x.headshot=p.headshot;return x;};
  // Preserve unverified historical aggregate rows until the entire scored season
  // is available, rather than replacing complete archive totals with partial data.
  const readyGame=(s,g)=>[g.aOwner,g.bOwner].every(owner=>{const t=s.teams.find(t=>t.owner===owner),ps=s.weeks[g.week]?.players?.filter(p=>p.owner===owner)||[];return (s.rosterFinal?.[`${g.week}:${t.id}`]||ps.every(p=>p.source==='published-snapshot'))&&ps.length>=9&&ps.every(p=>Number.isFinite(p.points));});
  const readyWeek=(s,week)=>s.games.filter(g=>g.complete&&g.week===week).every(g=>readyGame(s,g));
- const usable=new Map(seasons.map(s=>[s.year,s.year===2026||s.games.filter(g=>g.complete).every(g=>[g.aOwner,g.bOwner].every(owner=>{const rows=s.weeks[g.week]?.players?.filter(p=>p.owner===owner)||[];return rows.length>=9&&rows.every(p=>Number.isFinite(p.points));}))]));
+ const usable=new Map(seasons.map(s=>[s.year,s.year===LeagueRules.current||s.games.filter(g=>g.complete).every(g=>[g.aOwner,g.bOwner].every(owner=>{const rows=s.weeks[g.week]?.players?.filter(p=>p.owner===owner)||[];return rows.length>=9&&rows.every(p=>Number.isFinite(p.points));}))]));
  for(const old of oldPlayers)for(const h of old.history||[])if(!usable.get(h.year)){ensure({...old,playerId:old.playerId||old.key}).history.push({...h});}
  d.matchups=seasons.flatMap(s=>s.games.filter(g=>g.complete).map(g=>gameView(g,s)));
  d.champions=[];d.podium=[];d.wallOfShame=[];d.finalPlacements={};d.placementGames={};d.standings={};d.seasons={};d.drafts=[];d.draftDNA={};d.awards={all:{custom:[],position:[]}};
@@ -62,13 +53,13 @@ function build(base,seasons){
   for(const w of Object.values(s.weeks))for(const p of w.players||[])ensure(p);
   if(usable.get(year)){
    for(const g of complete.filter(g=>readyWeek(s,g.week)))for(const [owner,official]of [[g.aOwner,g.aScore],[g.bOwner,g.bScore]]){
-    const rows=s.weeks[g.week].players.filter(p=>p.owner===owner),m=metrics[year][owner],actual=sum(rows.filter(starter),p=>p.points),opt=optimal(rows);
+    const rows=s.weeks[g.week].players.filter(p=>p.owner===owner),m=metrics[year][owner],actual=sum(rows.filter(starter),p=>p.points),opt=optimal(rows,year);
     m.actual+=official;m.optimal+=Math.max(official,opt.score+official-actual);m.efficiencies.push(opt.score+official-actual>0?official/(opt.score+official-actual):1);
     for(const p of rows){
      const x=ensure(p);let h=x.history.find(h=>h.year===year&&h.owner===owner);
      if(!h){h={year,owner,team:m.team,starts:0,bench:0,ir:0,starterPoints:0,rosterPoints:0,throughWeek:0};x.history.push(h);}
      h.throughWeek=Math.max(h.throughWeek,g.week);h.rosterPoints+=p.points;
-     if(starter(p)){h.starts++;h.starterPoints+=p.points;m.position[p.position]=(m.position[p.position]||0)+p.points;
+     if(starter(p)){h.starts++;h.starterPoints+=p.points;const credited=LeagueEngine.positions.includes(p.slot)?p.slot:p.position;m.position[credited]=(m.position[credited]||0)+p.points;
       const self=s.drafts.some(x=>x.playerId===p.playerId&&x.owner===owner);m[self?'ourGuys':'moneyball']+=p.points;
       // Count production only during the waiver-acquired stint, not weeks played
       // before acquisition or after a later trade/reacquisition.
@@ -79,7 +70,7 @@ function build(base,seasons){
    }
    for(const m of Object.values(metrics[year])){m.actual=round(m.actual);m.optimal=round(m.optimal);m.missed=round(m.optimal-m.actual);m.lineupEff=m.efficiencies.length?m.efficiencies.reduce((n,x)=>n+x,0)/m.efficiencies.length:null;}
    for(const g of complete.filter(g=>readyWeek(s,g.week)))for(const [o,opp]of [[g.aOwner,g.bOwner],[g.bOwner,g.aOwner]]){
-    const rows=s.weeks[g.week].players.filter(p=>p.owner===opp);metrics[year][o].opponentMissed+=Math.max(0,optimal(rows).score-sum(rows.filter(starter),p=>p.points));
+    const rows=s.weeks[g.week].players.filter(p=>p.owner===opp);metrics[year][o].opponentMissed+=Math.max(0,optimal(rows,year).score-sum(rows.filter(starter),p=>p.points));
    }
   }
   for(const pick of s.drafts){const p=ensure(pick),h=p.history.find(h=>h.year===year&&h.owner===pick.owner);const row={...pick,player:pick.name,team:metrics[year][pick.owner].team,nflTeam:pick.nfl,starts:h?.starts||0,starterPoints:round(h?.starterPoints||0)};d.drafts.push(row);p.drafts.push(row);}
@@ -136,11 +127,11 @@ function build(base,seasons){
  for(const r of d.rivalries){const [a,b]=r.owners;r.games=d.matchups.filter(g=>[g.aOwner,g.bOwner].includes(a)&&[g.aOwner,g.bOwner].includes(b)).map(g=>({year:g.year,week:g.week,stage:`Week ${g.week}${g.playoffs?' · '+g.stage:''}`,scope:g.scope,aScore:g.aOwner===a?g.aScore:g.bScore,bScore:g.aOwner===b?g.aScore:g.bScore,aTeam:g.aOwner===a?g.aTeam:g.bTeam,bTeam:g.aOwner===b?g.aTeam:g.bTeam,winner:g.winner})).sort((a,b)=>b.year-a.year||b.week-a.week);r.beltHolder=r.games.find(g=>g.winner)?.winner||null;}
  const verifiedTrades=seasons.filter(s=>s.transactionsComplete).flatMap(s=>s.transactions.filter(t=>t.type==='trade'&&['successful','vetoed'].includes(t.status)).map(t=>{const owners=[...new Set(t.players.flatMap(p=>[p.from,p.to]).filter(Boolean))];return {id:t.id,year:s.year,status:t.status==='successful'?'Completed':t.status==='vetoed'?'Vetoed':t.status,a:owners[0],b:owners[1],players:[...new Set(t.players.map(p=>p.name))]};}));
  d.trades=[...base.ZYNFL_DATA.trades.filter(t=>!seasons.find(s=>s.year===t.year)?.transactionsComplete),...verifiedTrades];
- d.transactions2026=legacy[2026].transactions;
+ d.transactions2026=legacy[LeagueRules.current].transactions;
  d.meta={...d.meta,completedSeasons:seasons.filter(s=>s.league.finished).length,games:d.matchups.length,regularGames:d.matchups.filter(g=>!g.playoffs).length,playoffGames:d.matchups.filter(g=>g.playoffs).length,completedTrades:d.trades.filter(t=>t.status==='Completed').length,vetoedTrades:d.trades.filter(t=>t.status==='Vetoed').length,transactions:seasons.reduce((n,s)=>n+(s.transactionsComplete?s.transactions.filter(t=>t.status==='successful'&&['trade','add','drop','add/drop'].includes(t.type)).length:sum(Object.values(metrics[s.year]),m=>m.transactions)),0),fabAwards:sum(Object.values(d.owners),o=>o.faabWins),playerWeeks:sum(d.players,p=>p.starts+p.bench+p.ir),draftPicks:d.drafts.length,updatedAt:latest.updatedAt};
- Object.assign(z,seasonView(latest,z));d.meta.dataThrough=`2026 Week ${z.week} · final games${z.rosterFinalThrough<z.week?' · player stats through Week '+z.rosterFinalThrough:''}`;d.meta.transactionsAsOf=latest.transactionsUpdatedAt||latest.updatedAt;
+ Object.assign(z,seasonView(latest,z));d.meta.dataThrough=`${latest.year} Week ${z.week} · final games${z.rosterFinalThrough<z.week?' · player stats through Week '+z.rosterFinalThrough:''}`;d.meta.transactionsAsOf=latest.transactionsUpdatedAt||latest.updatedAt;
  const leaders=structuredClone(base.ZYNFL_2026_LEADERS||{});for(const [pos,rows]of Object.entries(latest.leaders))leaders[pos]=rows.filter(p=>Number.isFinite(p.points)).sort((a,b)=>b.points-a.points).slice(0,10);leaders.FLEX=['RB','WR','TE'].flatMap(p=>leaders[p]||[]).sort((a,b)=>b.points-a.points).slice(0,10);leaders.updated=latest.leadersUpdatedAt||leaders.updated;leaders.week=z.week;
- return {ZYNFL_DATA:d,ZYNFL_2026:z,ZYNFL_2026_LEADERS:leaders,ZYNFL_LATEST_ROSTER:z.weeks[z.currentWeek]?.players||[],ZYNFL_TRANSACTIONS_2026:legacy[2026]};
+ return {ZYNFL_DATA:d,ZYNFL_2026:z,ZYNFL_2026_LEADERS:leaders,ZYNFL_LATEST_ROSTER:z.weeks[z.currentWeek]?.players||[],ZYNFL_TRANSACTIONS_2026:legacy[LeagueRules.current]};
 }
 function windowRelease(s,week){return root.ZYNFL_OUTLOOK?.releaseAt(s,week)||null;}
 function seasonView(s,old){
@@ -164,7 +155,7 @@ function seasonView(s,old){
  return z;
 }
 function forecast(s,trials=5000){
- let state=2026+s.games.filter(g=>g.complete).length;const random=()=>{state|=0;state=state+0x6D2B79F5|0;let t=Math.imul(state^state>>>15,1|state);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
+ let state=s.year+s.games.filter(g=>g.complete).length;const random=()=>{state|=0;state=state+0x6D2B79F5|0;let t=Math.imul(state^state>>>15,1|state);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
  const normal=()=>Math.sqrt(-2*Math.log(Math.max(1e-10,random())))*Math.cos(2*Math.PI*random());
  const completed=s.games.filter(g=>g.complete&&!g.playoffs),scores=completed.flatMap(g=>[g.aScore,g.bScore]),leagueMean=scores.length?sum(scores)/scores.length:110;
  const leagueSD=scores.length>1?Math.sqrt(scores.reduce((n,x)=>n+(x-leagueMean)**2,0)/(scores.length-1)):25;

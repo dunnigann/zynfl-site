@@ -12,15 +12,11 @@ function releaseAt(season,week){
  const hour=Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',hourCycle:'h23'}).format(t));
  return new Date(t+(12-hour)*3600000).toISOString();
 }
-function lineup(pool){
- let best={points:0,players:[]};
- for(const flex of [null,...pool.filter(p=>['RB','WR','TE'].includes(p.position))]){
-  const picks=flex?[flex]:[];
-  for(const [pos,n]of [['QB',1],['RB',2],['WR',2],['TE',1],['K',1],['DEF',1]])picks.push(...pool.filter(p=>p!==flex&&p.position===pos).sort((a,b)=>b.forecast-a.forecast||a.playerId.localeCompare(b.playerId)).slice(0,n));
-  const points=sum(picks.map(p=>p.forecast));
-  if(picks.length>best.players.length||picks.length===best.players.length&&points>best.points)best={points,players:picks};
- }
- return best;
+function lineup(pool,year=globalThis.LeagueRules.current){
+ const E=globalThis.LeagueEngine;
+ const choices=pool.map(p=>({id:p.playerId,source:p,points:p.forecast,positions:E.eligible(p)}));
+ const best=E.assignLegalLineup(E.rule(year).slots,choices);
+ return {points:best.mean,players:best.lineup.filter(p=>p.id).map(p=>p.source)};
 }
 function prior(player,inputs){
  const p=inputs.priors?.[key(player.name)],r=p?.positionRank;
@@ -60,8 +56,8 @@ function build(season,week,inputs={},options={}){
    };
    return {...p,estimate:round(estimate),available,ir};
   });
-  const weekly=futureWeeks.map(fw=>({week:fw,...lineup(roster.filter(p=>p.available(fw)).map(p=>({...p,forecast:p.estimate})))}));
-  const healthy=lineup(roster.filter(eligible).map(p=>({...p,forecast:p.estimate})));
+  const weekly=futureWeeks.map(fw=>({week:fw,...lineup(roster.filter(p=>p.available(fw)).map(p=>({...p,forecast:p.estimate})),season.year)}));
+  const healthy=lineup(roster.filter(eligible).map(p=>({...p,forecast:p.estimate})),season.year);
   const expected=weekly.length?sum(weekly.map(x=>x.points))/weekly.length:healthy.points;
   const position=Object.fromEntries(POS.map(pos=>[pos,sum(healthy.players.filter(p=>p.position===pos).map(p=>p.forecast))]));
   const medianWeeks=played.map(g=>{const scores=games.filter(x=>x.week===g.week).flatMap(x=>[x.aScore,x.bScore]).sort((a,b)=>a-b),score=g.aOwner===t.owner?g.aScore:g.bScore,median=(scores[5]+scores[6])/2;return {week:g.week,score,median,won:g.winner===t.owner,allPlay:scores.filter(x=>x<score).length/11};});
