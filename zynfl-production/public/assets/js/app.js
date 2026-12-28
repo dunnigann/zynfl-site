@@ -569,7 +569,7 @@ function showOwner(o){
     <section class="detail-card"><h3>Season Timeline</h3><div class="manager-rows">${seasonTimeline}</div></section><section class="detail-card"><h3>Best Draft Contributors</h3><div class="manager-rows">${bestDrafts}</div></section>
     <section class="detail-card manager-wide"><h3>Most Started Players</h3><p class="manager-caption">Career starts for ${o} through 2026 Week ${Z26.week}. Points count only games started for this team.</p><ol class="manager-starts">${mostStarted.map(p=>`<li><span class="manager-start-rank">${p.name} <span class="pos-badge">${p.position}</span></span><span class="manager-start-total">${p.starts} starts <small>(${p.points.toFixed(2)} pts)</small></span></li>`).join('')||'<li>No starts archived yet.</li>'}</ol></section>
     ${managerTransactionsMarkup(o)}${draft26.length?`<section class="detail-card manager-wide"><h3>2026 Draft Class</h3><div class="manager-draft-list">${draft26.map(d=>`<div class="manager-row"><div class="manager-row-lead"><b>#${d.overall}</b><small>R${d.round} · P${d.pick}</small></div><div class="manager-row-main"><span>${d.player} <span class="pos-badge">${d.position}</span></span><small>${d.team}</small></div></div>`).join('')}</div></section>`:''}</div></div>`);
-  LeagueView.profile(modalContent,"manager");
+  LeagueView.profile(modalContent,"manager");ManagerAllTime.mount(modalContent,o,p=>{const hit=D.players.find(x=>ManagerAllTime.playerKey(x)===p.id),nfl=Z26?.players?.find(x=>ManagerAllTime.playerKey(x)===p.id);return {portrait:playerPortraitUrl(hit||p),backup:hit?.headshot,club:String(nfl?.nfl||hit?.nfl||'').toLowerCase()};},p=>{const hit=D.players.find(x=>ManagerAllTime.playerKey(x)===p.id);if(hit)showPlayer(hit.key);});
 }
 
 let zPlayerLimit=40;
