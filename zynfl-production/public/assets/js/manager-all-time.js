@@ -23,8 +23,9 @@ globalThis.ManagerAllTime=(()=>{
  const display=s=>s==='SUPER_FLEX'?'SUPERFLEX':s, format=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:2});
  const logo=club=>{club=String(club||'').toLowerCase();club=aliases[club]||club;return names[club]?'https://a.espncdn.com/i/teamlogos/nfl/500/'+club+'.png':'';};
  function sources(p,adapter){const manifest=globalThis.ManagerAllTimeMedia||{},m=manifest[p.id]||{}, dynamic=adapter?.(p)||{};return [...new Set(p.position==='DEF'?[m.logo,logo(p.club)]:[m.action,m.portrait,dynamic.portrait,dynamic.backup,m.logo,logo(dynamic.club||m.club)].filter(Boolean))].filter(Boolean);}
- function renderImage(p,adapter){const urls=sources(p,adapter);return '<span class="at-photo" data-kind="'+(p.position==='DEF'?'def':'player')+'">'+(urls.length?'<img alt="" src="'+esc(urls[0])+'" data-at-images="'+esc(JSON.stringify(urls.slice(1)))+'">':'')+'<span class="at-initials" '+(urls.length?'hidden':'')+'>'+esc(p.name?.split(/\s+/).slice(0,2).map(x=>x[0]).join('')||display(p.slot))+'</span></span>';}
- function wire(root){for(const img of root.querySelectorAll('img[data-at-images]')){const fail=()=>{const urls=JSON.parse(img.dataset.atImages);if(urls.length){img.dataset.atImages=JSON.stringify(urls.slice(1));img.src=urls[0];}else{img.hidden=true;img.nextElementSibling.hidden=false;}};img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail();}}
+ function renderImage(p,adapter){const urls=sources(p,adapter),media=globalThis.ManagerAllTimeMedia?.[p.id],frame=media?.bounds,framed=frame&&urls[0]===media.action;const style=framed?' style="'+['iw','ih','x','y','bw','bh'].map((k,i)=>'--at-'+k+':'+Number(frame[i])).join(';')+'"':'';return '<span class="at-photo'+(framed?' at-framed':'')+'" data-kind="'+(p.position==='DEF'?'def':'player')+'"'+style+'>'+(urls.length?'<img alt="" src="'+esc(urls[0])+'" data-at-images="'+esc(JSON.stringify(urls.slice(1)))+'">':'')+'<span class="at-initials" '+(urls.length?'hidden':'')+'>'+esc(p.name?.split(/\s+/).slice(0,2).map(x=>x[0]).join('')||display(p.slot))+'</span></span>';}
+
+ function wire(root){for(const img of root.querySelectorAll('img[data-at-images]')){const fail=()=>{img.parentElement.classList.remove('at-framed');const urls=JSON.parse(img.dataset.atImages);if(urls.length){img.dataset.atImages=JSON.stringify(urls.slice(1));img.src=urls[0];}else{img.hidden=true;img.nextElementSibling.hidden=false;}};img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail();}}
  function draw(root,hero,owner,seasons,year,adapter,onPlayer){if(!root.isConnected)return;
   const all=lineup(seasons,owner,year),used=all.filter(p=>p.id),total=used.reduce((n,p)=>n+p.points,0);
   const years=seasons.filter(s=>s.rows.some(r=>r.owner===owner)).map(s=>s.year).sort((a,b)=>b-a);const latest=seasons.find(s=>s.year===years[0]);const coverage=latest?' · Through '+latest.year+' W'+Math.max(...latest.rows.filter(r=>r.owner===owner).map(r=>r.week)):'';
@@ -34,6 +35,31 @@ globalThis.ManagerAllTime=(()=>{
   if(hero&&year==='all'){const leaders=used.filter(p=>p.position!=='DEF'&&p.position!=='K').sort((a,b)=>Number(!!globalThis.ManagerAllTimeMedia?.[b.id]?.action)-Number(!!globalThis.ManagerAllTimeMedia?.[a.id]?.action)||b.points-a.points).slice(0,3);hero.innerHTML=leaders.map(p=>'<div class="at-hero-player">'+renderImage(p,adapter)+'</div>').join('');wire(hero);}
   wire(root);
  }
+ // Attribute only starts during a successful waiver-acquired ownership stint.
+ function waiverLeaders(season,owner){
+  const totals=new Map();
+  if(!season)return [];
+  for(const [id,stints] of season.ownership){
+   for(const {leg,starts,t} of stints){
+    if(leg.to!==owner||!leg.waiver||!starts.length)continue;
+    const player=season.appearances.get(id)?.find(a=>a.owner===owner&&starts.some(x=>x.week===a.week))?.player;
+    if(!player)continue;
+    const key=playerKey(player);
+    const v=totals.get(key)||{id:key,name:player.name,position:player.position,points:0,starts:0,claims:0};
+    v.points+=starts.reduce((sum,x)=>sum+x.points,0);v.starts+=starts.length;v.claims++;totals.set(key,v);
+   }
+  }
+  return [...totals.values()].sort((a,b)=>b.points-a.points||b.starts-a.starts||a.name.localeCompare(b.name)).slice(0,10);
+ }
+ function drawWaivers(root,owner,seasons,selected){
+  if(!root||!root.isConnected)return;
+  const years=seasons.filter(s=>s.rows.some(r=>r.owner===owner)).map(s=>s.year).sort((a,b)=>b-a);
+  const previous=selected??root.querySelector('select')?.value;
+  const year=years.includes(Number(previous))?Number(previous):years[0];
+  const leaders=waiverLeaders(seasons.find(s=>s.year===year),owner);
+  root.innerHTML='<div class="at-heading"><div><h3>Best Waiver Pickups</h3><p>Top 10 by points scored in your starting lineup after a waiver claim that season.</p></div><label><span>Season</span><select aria-label="Waiver pickup season">'+years.map(y=>'<option value="'+y+'" '+(y===year?'selected':'')+'>'+y+'</option>').join('')+'</select></label></div>'+(leaders.length?'<div class="manager-ranked-header"><span>Rank</span><span>Player</span><span>Starts</span><span>Points</span></div><ol class="manager-ranked-starts waiver-ranked">'+leaders.map((p,i)=>'<li><span class="manager-rank">#'+(i+1)+'</span><strong>'+esc(p.name)+' <span class="pos-badge">'+esc(p.position)+'</span></strong><span>'+p.starts+'</span><b>'+format(p.points)+'</b></li>').join('')+'</ol>':'<p class="manager-caption">No waiver claims with recorded starts this season.</p>')+'<p class="manager-caption">Only successful waiver claims count, including $0 claims; trades, drafts and ordinary free-agent signings are excluded. Points stop when the player leaves your roster.</p>';
+  root.querySelector('select').onchange=e=>drawWaivers(root,owner,seasons,e.target.value);
+ }
  let archivePromise;
  async function mount(root,owner,adapter,onPlayer){const body=root.querySelector('.modal-body'),hero=root.querySelector('.modal-hero');if(!body||!hero)return;
   const strip=document.createElement('div');strip.className='at-hero-art';strip.setAttribute('aria-hidden','true');hero.classList.add('at-decorated');hero.append(strip);
@@ -41,9 +67,9 @@ globalThis.ManagerAllTime=(()=>{
   let displayed=false;
   const archived=archivePromise||(archivePromise=Promise.all(LeagueBridge.years.map(async y=>{const r=await fetch('data/league/'+y+'.json?v=261223');if(!r.ok)throw Error('Archive unavailable');return LeagueEngine.season(await r.json());})).catch(err=>{archivePromise=null;throw err;}));
   const live=LeagueBridge.get('all');live.catch(()=>{});
-  function show(s){if(!section.isConnected)return;const selected=section.querySelector('select')?.value||'all';displayed=true;draw(section,strip,owner,s,selected,adapter,onPlayer);}
+  function show(s){if(!section.isConnected)return;const selected=section.querySelector('select')?.value||'all';displayed=true;draw(section,strip,owner,s,selected,adapter,onPlayer);drawWaivers(root.querySelector('.manager-waivers'),owner,s);}
   try{show(await archived);}catch{}
   try{show(await live);}catch{if(!displayed&&section.isConnected){section.innerHTML='<p class="at-loading">All-time roster unavailable. <button type="button">Retry</button></p>';section.querySelector('button').onclick=()=>{strip.remove();mount(root,owner,adapter,onPlayer);};}}
  }
- return {mount,lineup,pool,playerKey,defense,norm,sources};
+ return {mount,lineup,pool,playerKey,defense,norm,sources,waiverLeaders};
 })();

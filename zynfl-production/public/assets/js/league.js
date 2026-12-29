@@ -54,7 +54,7 @@ window.LeagueView=(()=>{
      groups=[['Draft & lineup',[scout]],['Seasons',[seasons]],['Most started',[leaders]]];
    }else{
      const at=title=>blocks.find(x=>x.querySelector('h3')?.textContent===title);
-     groups=[['Seasons',[at('Season Timeline')]],['Starters',[at('Most Started Players')]],['Draft',[at('Best Draft Contributors'),at('2026 Draft Class')]],['Moves',[at('2026 roster activity')]],['About',blocks.filter(x=>x.matches('.za-allegiances')||['Team Names Used','Official Rivalries'].includes(x.querySelector('h3')?.textContent))]];
+     groups=[['Seasons',[at('Season Timeline')]],['Starters',[at('Most Started Players')]],['Draft',[at('Best Draft Contributors'),at('2026 Draft Class')]],['Waiver Pickups',[at('Best Waiver Pickups')]],['About',blocks.filter(x=>x.matches('.za-allegiances')||['Team Names Used','Official Rivalries'].includes(x.querySelector('h3')?.textContent))]];
    }
    if(type!=='player'){
      const roster=document.createElement('section');roster.className='at-section';roster.setAttribute('aria-label','All-time starting roster');
