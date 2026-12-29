@@ -51,13 +51,21 @@ globalThis.ManagerAllTime=(()=>{
   }
   return [...totals.values()].sort((a,b)=>b.points-a.points||b.starts-a.starts||a.name.localeCompare(b.name)).slice(0,10);
  }
+ // Keep each player-season as a separate acquisition result so a player picked
+ // up in two different seasons is not inflated into one career waiver "move".
+ function allSeasonWaiverLeaders(seasons,owner){
+  return seasons.flatMap(season=>waiverLeaders(season,owner).map(p=>({...p,year:season.year})))
+   .sort((a,b)=>b.points-a.points||b.starts-a.starts||a.name.localeCompare(b.name)||b.year-a.year).slice(0,10);
+ }
  function drawWaivers(root,owner,seasons,selected){
   if(!root||!root.isConnected)return;
   const years=seasons.filter(s=>s.rows.some(r=>r.owner===owner)).map(s=>s.year).sort((a,b)=>b-a);
   const previous=selected??root.querySelector('select')?.value;
-  const year=years.includes(Number(previous))?Number(previous):years[0];
-  const leaders=waiverLeaders(seasons.find(s=>s.year===year),owner);
-  root.innerHTML='<div class="at-heading"><div><h3>Best Waiver Pickups</h3><p>Top 10 by points scored in your starting lineup after a waiver claim that season.</p></div><label><span>Season</span><select aria-label="Waiver pickup season">'+years.map(y=>'<option value="'+y+'" '+(y===year?'selected':'')+'>'+y+'</option>').join('')+'</select></label></div>'+(leaders.length?'<div class="manager-ranked-header"><span>Rank</span><span>Player</span><span>Starts</span><span>Points</span></div><ol class="manager-ranked-starts waiver-ranked">'+leaders.map((p,i)=>'<li><span class="manager-rank">#'+(i+1)+'</span><strong>'+esc(p.name)+' <span class="pos-badge">'+esc(p.position)+'</span></strong><span>'+p.starts+'</span><b>'+format(p.points)+'</b></li>').join('')+'</ol>':'<p class="manager-caption">No waiver claims with recorded starts this season.</p>')+'<p class="manager-caption">Only successful waiver claims count, including $0 claims; trades, drafts and ordinary free-agent signings are excluded. Points stop when the player leaves your roster.</p>';
+  const all=previous==='all';
+  const year=all?'all':years.includes(Number(previous))?Number(previous):years[0];
+  const leaders=all?allSeasonWaiverLeaders(seasons,owner):waiverLeaders(seasons.find(s=>s.year===year),owner);
+  const description=all?'Top 10 waiver pickups across league history by points scored as starters in the season acquired.':'Top 10 by points scored in your starting lineup after a waiver claim that season.';
+  root.innerHTML='<div class="at-heading"><div><h3>Best Waiver Pickups</h3><p>'+description+'</p></div><label><span>Season</span><select aria-label="Waiver pickup season"><option value="all" '+(all?'selected':'')+'>All Seasons</option>'+years.map(y=>'<option value="'+y+'" '+(y===year?'selected':'')+'>'+y+'</option>').join('')+'</select></label></div>'+(leaders.length?'<div class="manager-ranked-header"><span>Rank</span><span>Player</span><span>Starts</span><span>Points</span></div><ol class="manager-ranked-starts waiver-ranked">'+leaders.map((p,i)=>'<li><span class="manager-rank">#'+(i+1)+'</span><strong>'+esc(p.name)+' <span class="pos-badge">'+esc(p.position)+'</span>'+(all?' <span class="waiver-season-year">· '+p.year+'</span>':'')+'</strong><span>'+p.starts+'</span><b>'+format(p.points)+'</b></li>').join('')+'</ol>':'<p class="manager-caption">No waiver claims with recorded starts '+(all?'across league history.':'this season.')+'</p>')+'<p class="manager-caption">Only successful waiver claims count, including $0 claims; trades, drafts and ordinary free-agent signings are excluded. Points stop when the player leaves your roster.'+(all?' Each season is ranked separately, so the same player may appear in multiple years.':'')+'</p>';
   root.querySelector('select').onchange=e=>drawWaivers(root,owner,seasons,e.target.value);
  }
  let archivePromise;
@@ -71,5 +79,5 @@ globalThis.ManagerAllTime=(()=>{
   try{show(await archived);}catch{}
   try{show(await live);}catch{if(!displayed&&section.isConnected){section.innerHTML='<p class="at-loading">All-time roster unavailable. <button type="button">Retry</button></p>';section.querySelector('button').onclick=()=>{strip.remove();mount(root,owner,adapter,onPlayer);};}}
  }
- return {mount,lineup,pool,playerKey,defense,norm,sources,waiverLeaders};
+ return {mount,lineup,pool,playerKey,defense,norm,sources,waiverLeaders,allSeasonWaiverLeaders};
 })();
